@@ -50,7 +50,8 @@ const BottomNav = memo(() => {
 
   const handleNavClick = (path) => {
     if (location.pathname !== path) {
-      navigate(path);
+      // Switching tabs replaces the current entry instead of stacking a new one, so Back does not walk through every tab visited
+      navigate(path, { replace: true });
     }
   };
 

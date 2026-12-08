@@ -112,8 +112,11 @@ const Header = memo(({
   }, [showBell]);
 
   const handleBack = () => {
+    const tabPages = ['/vendor/jobs', '/vendor/wallet', '/vendor/profile', '/vendor/booking-alerts'];
     if (onBack) {
       onBack();
+    } else if (tabPages.includes(window.location.pathname.replace(/\/$/, ''))) {
+      navigate('/vendor/dashboard', { replace: true }); // a tab's back arrow returns to Home
     } else if (window.history.state?.idx > 0) {
       navigate(-1);
     } else {

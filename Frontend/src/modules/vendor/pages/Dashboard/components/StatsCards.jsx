@@ -10,7 +10,7 @@ const StatsCards = memo(({ stats }) => {
   const cards = [
     {
       title: "Today's Earnings",
-      value: `₹${stats.todayEarnings.toLocaleString()}`,
+      value: `₹${Number(stats.todayEarnings || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       subtitle: 'Daily net revenue',
       icon: FaWallet,
       iconBg: 'bg-teal-50 text-teal-600 border border-teal-100',
@@ -48,7 +48,7 @@ const StatsCards = memo(({ stats }) => {
 
   return (
     <div className="w-full">
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {cards.map((card, index) => {
           const IconComponent = card.icon;
 
@@ -56,21 +56,21 @@ const StatsCards = memo(({ stats }) => {
             <div
               key={index}
               onClick={card.onClick}
-              className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-slate-300 transition-all duration-200 cursor-pointer group flex flex-col justify-between"
+              className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-slate-300 transition-all duration-200 cursor-pointer group flex flex-col justify-between"
             >
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-1.5 sm:mb-3">
                 <span className="text-xs font-semibold text-slate-500 tracking-tight">
                   {card.title}
                 </span>
-                <div className={`p-2.5 rounded-xl ${card.iconBg} transition-transform group-hover:scale-105`}>
-                  <IconComponent className="w-5 h-5" />
+                <div className={`p-1.5 sm:p-2.5 rounded-lg sm:rounded-xl ${card.iconBg} transition-transform group-hover:scale-105`}>
+                  <IconComponent className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
               </div>
               <div>
-                <p className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-none mb-2">
+                <p className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-none mb-1.5 sm:mb-2">
                   {card.value}
                 </p>
-                <span className={`inline-block text-[11px] font-medium px-2 py-0.5 rounded-md ${card.badgeBg}`}>
+                <span className={`inline-block text-[10px] sm:text-[11px] font-medium px-2 py-0.5 rounded-md ${card.badgeBg}`}>
                   {card.subtitle}
                 </span>
               </div>

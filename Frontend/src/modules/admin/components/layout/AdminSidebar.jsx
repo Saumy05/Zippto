@@ -138,13 +138,8 @@ const navSections = [
           { label: "Customer Report", to: "/admin/reports/customers" },
           { label: "Payment Report", to: "/admin/reports/payments" }
         ]
-      },
-      {
-        id: "plans",
-        label: "Subscription Plans",
-        to: "/admin/plans",
-        Icon: FiPackage
       }
+      // Subscription Plans hidden for now (route and backend kept): { id: "plans", to: "/admin/plans" }
     ]
   },
   {
@@ -538,6 +533,8 @@ const AdminSidebar = ({ isOpen, onClose }) => {
                       type="button"
                       onClick={(e) => {
                         if (hasChildren) {
+                          // System Settings also opens its overview page (the cards) when it gets expanded
+                          if (item.id === "settings" && !expandedItems[item.id]) navigate(item.to);
                           toggleExpand(item.id, e);
                         } else {
                           handleNavigate(item.to);

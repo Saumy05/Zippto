@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiUser, FiEdit2, FiMapPin, FiPhone, FiMail, FiBriefcase, FiStar, FiArrowRight, FiSettings, FiChevronRight, FiCreditCard, FiLogOut, FiTrash2, FiGlobe } from 'react-icons/fi';
+import { FiUser, FiPhone, FiMail, FiBriefcase, FiStar, FiSettings, FiChevronRight, FiLogOut, FiGlobe, FiMapPin, FiCheckCircle, FiClock, FiInfo } from 'react-icons/fi';
 import { FaWallet } from 'react-icons/fa';
 import { toast } from 'react-hot-toast';
 import { vendorTheme as themeColors } from '../../../../theme';
@@ -14,22 +14,24 @@ const Profile = () => {
   const navigate = useNavigate();
   const { openLanguageModal } = useLanguage();
 
-  // Helper function to convert hex to rgba
-  const hexToRgba = (hex, alpha) => {
-    const r = parseInt(hex.slice(1, 3), 16);
-    const g = parseInt(hex.slice(3, 5), 16);
-    const b = parseInt(hex.slice(5, 7), 16);
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-  };
-
-  const menuItems = [
-    { id: 1, label: 'My Offered Services & Radius', icon: FiBriefcase, path: '/vendor/manage-services' },
-    { id: 2, label: 'Wallet & Payouts', icon: FaWallet, path: '/vendor/wallet' },
-    { id: 5, label: 'My Ratings', icon: FiStar, path: '/vendor/my-ratings' },
-    { id: 6, label: 'App Language / भाषा', icon: FiGlobe, action: openLanguageModal },
-    { id: 7, label: 'Manage Address', icon: FiMapPin, path: '/vendor/address-management' },
-    { id: 8, label: 'Settings', icon: FiSettings, path: '/vendor/settings' },
-    { id: 9, label: 'About Zippto', icon: null, customIcon: 'Z', path: '/vendor/about-zippto' },
+  const menuGroups = [
+    {
+      title: 'Work',
+      items: [
+        { id: 1, label: 'My services & radius', icon: FiBriefcase, path: '/vendor/manage-services' },
+        { id: 2, label: 'Wallet & payouts', icon: FaWallet, path: '/vendor/wallet' },
+        { id: 3, label: 'My ratings', icon: FiStar, path: '/vendor/my-ratings' }
+      ]
+    },
+    {
+      title: 'Account',
+      items: [
+        { id: 4, label: 'Manage address', icon: FiMapPin, path: '/vendor/address-management' },
+        { id: 5, label: 'App language / भाषा', icon: FiGlobe, action: openLanguageModal },
+        { id: 6, label: 'Settings', icon: FiSettings, path: '/vendor/settings' },
+        { id: 7, label: 'About Zippto', icon: FiInfo, path: '/vendor/about-zippto' }
+      ]
+    }
   ];
 
   const [profile, setProfile] = useState(null);
@@ -164,184 +166,91 @@ const Profile = () => {
     return null;
   }
 
+  const status = profile.approvalStatus;
+  const statusChip = status === 'approved'
+    ? { text: 'Verified partner', cls: 'bg-emerald-50 text-emerald-700', Icon: FiCheckCircle }
+    : status === 'rejected'
+      ? { text: 'Rejected', cls: 'bg-rose-50 text-rose-700', Icon: FiClock }
+      : { text: 'Under review', cls: 'bg-amber-50 text-amber-700', Icon: FiClock };
+
   return (
-    <div className="min-h-screen pb-20" style={{ background: themeColors.backgroundGradient }}>
+    <div className="min-h-screen pb-24" style={{ background: themeColors.backgroundGradient }}>
       <Header title="Profile" />
 
-      <main className="px-4 pt-4 pb-6">
-        {/* Profile Header Card with Phone & Email */}
-        <div
-          className="rounded-2xl p-4 mb-4 shadow-xl relative overflow-hidden"
-          style={{
-            background: themeColors.button,
-            border: `2px solid ${themeColors.button}`,
-            boxShadow: `0 8px 24px ${hexToRgba(themeColors.button, 0.3)}, 0 4px 12px ${hexToRgba(themeColors.button, 0.2)}`,
-          }}
+      <main className="px-4 pt-4 pb-6 space-y-4">
+        {/* Who you are: tap for the full profile */}
+        <button
+          type="button"
+          onClick={() => navigate('/vendor/profile/details')}
+          className="flex w-full items-center gap-3.5 rounded-2xl border border-gray-100 bg-white p-4 text-left shadow-sm active:scale-[0.99] transition-transform"
         >
-          {/* Decorative Patterns */}
-          <div
-            className="absolute top-0 right-0 w-32 h-32 rounded-full opacity-10"
-            style={{
-              background: `radial-gradient(circle, rgba(255, 255, 255, 0.4) 0%, transparent 70%)`,
-              transform: 'translate(30px, -30px)',
-            }}
-          />
-          <div
-            className="absolute bottom-0 left-0 w-24 h-24 rounded-full opacity-8"
-            style={{
-              background: `radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%)`,
-              transform: 'translate(-20px, 20px)',
-            }}
-          />
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-100 text-gray-500">
+            {profile.photo ? (
+              <img src={profile.photo} alt={profile.name} className="h-full w-full object-cover" />
+            ) : (
+              <span className="text-lg font-bold text-gray-600">{(profile.name || 'V')[0].toUpperCase()}</span>
+            )}
+          </div>
 
-          <div className="relative z-10">
-            <div className="flex items-start gap-3">
-              {/* Profile Photo - Circle with Rating Below */}
-              <div className="flex flex-col items-center flex-shrink-0">
-                <div
-                  className="w-18 h-18 rounded-full flex items-center justify-center overflow-hidden mb-2"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.35)',
-                    backdropFilter: 'blur(15px)',
-                    boxShadow: '0 8px 20px rgba(0, 0, 0, 0.25), inset 0 2px 6px rgba(255, 255, 255, 0.5)',
-                    border: '2.5px solid rgba(255, 255, 255, 0.6)',
-                    width: '56px',
-                    height: '56px',
-                  }}
-                >
-                  {profile.photo ? (
-                    <img
-                      src={profile.photo}
-                      alt={profile.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <FiUser className="w-7 h-7 text-white" />
-                  )}
-                </div>
-                {/* Star Rating Below Photo */}
-                {profile.rating > 0 && (
-                  <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-white/25 backdrop-blur-sm">
-                    <FiStar className="w-3 h-3 text-yellow-300" style={{ filter: 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3))' }} />
-                    <span className="text-xs font-bold text-white">{profile.rating.toFixed(1)}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Name and Info */}
-              <div className="flex-1 min-w-0 flex flex-col">
-                <h2 className="text-base font-bold text-white mb-0.5 break-words" style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>{profile.name}</h2>
-                <p className="text-white text-xs opacity-95 mb-2 font-medium break-words" style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>{profile.businessName}</p>
-
-                {/* Phone and Email */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1 rounded-md bg-white/15 backdrop-blur-sm flex-shrink-0">
-                      <FiPhone className="w-3 h-3 text-white" />
-                    </div>
-                    <span className="text-xs text-white font-semibold break-words" style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>{profile.phone}</span>
-                  </div>
-                  {profile.email && (
-                    <div className="flex items-center gap-2">
-                      <div className="p-1 rounded-md bg-white/15 backdrop-blur-sm flex-shrink-0">
-                        <FiMail className="w-3 h-3 text-white" />
-                      </div>
-                      <span className="text-xs text-white font-semibold break-all">{profile.email}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Navigate Button */}
-              <button
-                onClick={() => navigate('/vendor/profile/details')}
-                className="p-2.5 rounded-xl flex-shrink-0 transition-all duration-300 active:scale-95"
-                style={{
-                  background: 'rgba(255, 255, 255, 0.28)',
-                  backdropFilter: 'blur(12px)',
-                  boxShadow: '0 4px 14px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4)',
-                  border: '1.5px solid rgba(255, 255, 255, 0.35)',
-                }}
-                aria-label="Profile details"
-              >
-                <FiArrowRight className="w-5 h-5 text-white" />
-              </button>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-base font-bold text-gray-900">{profile.name}</p>
+            {profile.businessName && <p className="truncate text-xs text-gray-500">{profile.businessName}</p>}
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${statusChip.cls}`}>
+                <statusChip.Icon className="h-3 w-3" /> {statusChip.text}
+              </span>
+              {profile.rating > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                  <FiStar className="h-3 w-3 fill-amber-400 text-amber-500" /> {profile.rating.toFixed(1)}
+                </span>
+              )}
+            </div>
+            <div className="mt-2 space-y-0.5 text-xs text-gray-600">
+              {profile.phone && <p className="flex items-center gap-1.5"><FiPhone className="h-3 w-3 text-gray-400" /> {profile.phone}</p>}
+              {profile.email && <p className="flex items-center gap-1.5 break-all"><FiMail className="h-3 w-3 text-gray-400" /> {profile.email}</p>}
             </div>
           </div>
-        </div>
 
-        {/* Menu List Section */}
-        <div className="mb-4 space-y-2.5">
-          {menuItems.map((item) => {
-            const IconComponent = item.icon;
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  if (item.action) {
-                    item.action();
-                  } else if (item.path) {
-                    navigate(item.path);
-                  }
-                }}
-                className="w-full flex items-center justify-between px-3.5 py-3 bg-white rounded-2xl shadow-sm border border-gray-100 hover:border-teal-200 hover:shadow-md transition-all active:scale-[0.98]"
-              >
-                <div className="flex items-center gap-3">
-                  {item.customIcon ? (
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors group-hover:bg-teal-50"
-                      style={{
-                        backgroundColor: hexToRgba(themeColors.button, 0.1),
-                        border: `1px solid ${hexToRgba(themeColors.button, 0.2)}`,
-                      }}
+          <FiChevronRight className="h-5 w-5 shrink-0 text-gray-300" />
+        </button>
+
+        {/* Grouped menu */}
+        {menuGroups.map((group) => (
+          <section key={group.title}>
+            <h3 className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-gray-400">{group.title}</h3>
+            <ul className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => (item.action ? item.action() : navigate(item.path))}
+                      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-gray-50"
                     >
-                      <span className="text-sm font-bold" style={{ color: themeColors.button }}>{item.customIcon}</span>
-                    </div>
-                  ) : (
-                    IconComponent && (
-                      <div
-                        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors"
-                        style={{ backgroundColor: hexToRgba(themeColors.button, 0.1) }}
-                      >
-                        <IconComponent className="w-5 h-5" style={{ color: themeColors.button }} />
-                      </div>
-                    )
-                  )}
-                  <span className="text-sm font-bold text-gray-800 text-left">
-                    {item.label}
-                  </span>
-                </div>
-                <div className="w-7 h-7 rounded-full bg-gray-50 flex items-center justify-center">
-                  <FiChevronRight className="w-4 h-4 text-gray-400" />
-                </div>
-              </button>
-            );
-          })}
-        </div>
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600">
+                        <Icon className="h-[18px] w-[18px]" />
+                      </span>
+                      <span className="flex-1 text-sm font-medium text-gray-900">{item.label}</span>
+                      <FiChevronRight className="h-4 w-4 text-gray-300" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
 
-        {/* Logout Button */}
-        <div className="mb-3">
-          <button
-            type="button"
-            onClick={() => setShowLogoutModal(true)}
-            className="w-full font-semibold py-3 rounded-xl active:scale-98 transition-all text-white flex items-center justify-center gap-2 cursor-pointer"
-            style={{
-              backgroundColor: '#EF4444',
-              boxShadow: '0 4px 12px rgba(239, 68, 68, 0.3)',
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.backgroundColor = '#DC2626';
-              e.target.style.boxShadow = '0 6px 16px rgba(239, 68, 68, 0.4)';
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.backgroundColor = '#EF4444';
-              e.target.style.boxShadow = '0 4px 12px rgba(239, 68, 68, 0.3)';
-            }}
-          >
-            <FiLogOut className="w-5 h-5" />
-            Logout
-          </button>
-        </div>
+        {/* Logout opens a confirmation first */}
+        <button
+          type="button"
+          onClick={() => setShowLogoutModal(true)}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-white py-3 text-sm font-semibold text-rose-600 active:bg-rose-50 transition-colors"
+        >
+          <FiLogOut className="h-[18px] w-[18px]" />
+          Log out
+        </button>
+        <p className="text-center text-[11px] text-gray-400">Zippto Partner</p>
       </main>
 
       <LogoutConfirmModal

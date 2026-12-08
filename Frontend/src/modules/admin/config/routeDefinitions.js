@@ -256,14 +256,6 @@ export const ROUTE_DEFINITIONS = [
     keywords: ['reports', 'analytics', 'charts', 'growth', 'kpi', 'sales', 'conversion']
   },
   {
-    path: '/admin/plans',
-    title: 'Subscription Plans',
-    description: 'Configure and manage consumer membership & discount plans',
-    category: 'Finance & Intelligence',
-    categoryPath: '/admin/plans',
-    keywords: ['subscription', 'plans', 'membership', 'vip pass', 'discounts']
-  },
-  {
     path: '/admin/coupons',
     title: 'Coupons & Promo Codes',
     description: 'Create and manage discount promo codes for customers',

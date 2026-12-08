@@ -145,11 +145,6 @@ const Footer = () => {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/user/my-plan" className="hover:text-slate-900 transition-colors">
-                    My Plan
-                  </Link>
-                </li>
-                <li>
                   <Link to="/vendor/signup" className="hover:text-slate-900 transition-colors">
                     Register as Partner / Vendor
                   </Link>

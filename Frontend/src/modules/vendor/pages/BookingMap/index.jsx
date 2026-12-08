@@ -811,7 +811,7 @@ const BookingMap = () => {
         isOpen={isVisitModalOpen}
         onClose={() => setIsVisitModalOpen(false)}
         bookingId={id}
-        onSuccess={() => navigate(`/vendor/booking/${id}`)}
+        onSuccess={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(`/vendor/booking/${id}`, { replace: true }))}
       />
     </div>
   );

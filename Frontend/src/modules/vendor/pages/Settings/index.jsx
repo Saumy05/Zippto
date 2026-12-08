@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useLayoutEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiBell, FiVolume2, FiGlobe, FiInfo, FiLogOut, FiTrash2, FiMapPin } from 'react-icons/fi';
+import { FiBell, FiVolume2, FiGlobe, FiInfo, FiLogOut, FiTrash2, FiMapPin, FiChevronDown, FiCheck } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
 import { vendorTheme as themeColors } from '../../../../theme';
 import { vendorAuthService } from '../../../../services/authService';
@@ -9,9 +9,76 @@ import { useLanguage } from '../../../../context/LanguageContext';
 import Header from '../../components/layout/Header';
 import LogoutConfirmModal from '../../../../components/common/LogoutConfirmModal';
 
+// Dropdown for the app language: a styled list that opens under the field and scrolls, instead of the system picker
+const LanguageSelect = ({ value, options, onChange, accent }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const current = options.find((o) => o.code === value) || options[0];
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('touchstart', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('touchstart', close);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+
+  const label = (o) => (o.nativeName === o.name ? o.name : o.nativeName);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`flex w-full items-center justify-between rounded-xl border bg-white px-4 py-3 text-left transition-colors ${open ? 'border-gray-400' : 'border-gray-200'}`}
+      >
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-semibold text-gray-900">{current ? label(current) : ''}</span>
+          {current && current.nativeName !== current.name && <span className="block text-[11px] text-gray-500">{current.name}</span>}
+        </span>
+        <FiChevronDown className={`h-4 w-4 shrink-0 text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      {open && (
+        <ul
+          role="listbox"
+          className="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-gray-100 bg-white py-1 shadow-xl"
+        >
+          {options.map((o) => {
+            const selected = o.code === value;
+            return (
+              <li key={o.code} role="option" aria-selected={selected}>
+                <button
+                  type="button"
+                  onClick={() => { onChange(o.code); setOpen(false); }}
+                  className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm ${selected ? 'bg-gray-50 font-semibold text-gray-900' : 'text-gray-700 hover:bg-gray-50'}`}
+                >
+                  <span className="truncate">
+                    {label(o)}
+                    {o.nativeName !== o.name && <span className="ml-2 text-xs font-normal text-gray-400">{o.name}</span>}
+                  </span>
+                  {selected && <FiCheck className="h-4 w-4 shrink-0" style={{ color: accent }} />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+};
+
 const Settings = () => {
   const navigate = useNavigate();
-  const { currentLang, changeLanguage, supportedLanguages, openLanguageModal } = useLanguage();
+  const { currentLang, changeLanguage, supportedLanguages } = useLanguage();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [settings, setSettings] = useState({
@@ -205,48 +272,15 @@ const Settings = () => {
             boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
           }}
         >
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <FiGlobe className="w-5 h-5" style={{ color: themeColors.icon }} />
-              <div>
-                <h3 className="font-bold text-gray-800">App Language</h3>
-                <p className="text-xs text-gray-500">Choose your preferred language</p>
-              </div>
+          <div className="flex items-center gap-3 mb-3">
+            <FiGlobe className="w-5 h-5" style={{ color: themeColors.icon }} />
+            <div>
+              <h3 className="font-bold text-gray-800">App Language</h3>
+              <p className="text-xs text-gray-500">Choose your preferred language</p>
             </div>
-            <button
-              onClick={openLanguageModal}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold text-teal-700 bg-teal-50 border border-teal-200 hover:bg-teal-100"
-            >
-              Change Language
-            </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            {supportedLanguages.slice(0, 6).map((lang) => {
-              const isSelected = currentLang === lang.code;
-              return (
-                <button
-                  key={lang.code}
-                  onClick={() => changeLanguage(lang.code)}
-                  className={`py-2.5 px-3 rounded-xl text-left border transition-all text-xs font-bold flex items-center justify-between ${
-                    isSelected
-                      ? 'text-white border-transparent'
-                      : 'bg-gray-50 text-gray-700 border-gray-100 hover:bg-gray-100'
-                  }`}
-                  style={
-                    isSelected
-                      ? {
-                        backgroundColor: themeColors.button,
-                      }
-                      : {}
-                  }
-                >
-                  <span className="truncate">{lang.nativeName}</span>
-                  <span className="text-[10px] opacity-75">{lang.name}</span>
-                </button>
-              );
-            })}
-          </div>
+          <LanguageSelect value={currentLang} options={supportedLanguages} onChange={changeLanguage} accent={themeColors.button} />
         </div>
 
         {/* About */}

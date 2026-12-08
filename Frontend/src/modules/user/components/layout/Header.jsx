@@ -92,18 +92,6 @@ const Header = ({ location: userLocationProp, onLocationClick }) => {
             Bookings
           </NavLink>
           <NavLink
-            to="/user/my-plan"
-            className={({ isActive }) =>
-              `px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                isActive
-                  ? 'font-bold text-white bg-[#B33A35] shadow-xs'
-                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
-              }`
-            }
-          >
-            My Plan
-          </NavLink>
-          <NavLink
             to="/user/cart"
             className={({ isActive }) =>
               `px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${

@@ -21,6 +21,9 @@ import { toast } from 'react-hot-toast';
 import { useAppNotifications } from '../../../../hooks/useAppNotifications';
 import { useLocationTracking } from '../../../../hooks/useLocationTracking';
 
+// The per-state buttons that used to sit at the bottom of the page. The fixed action bar replaces them; set to true to bring them back.
+const SHOW_INLINE_ACTIONS = false;
+
 export default function BookingDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -90,11 +93,15 @@ export default function BookingDetails() {
             const a = apiData.address;
             if (!a) return 'Address not available';
             if (typeof a === 'string') return a;
-            return `${a.addressLine2 ? a.addressLine2 + ', ' : ''}${a.addressLine1 || ''}, ${a.city || ''}`;
+            const parts = [a.addressLine2, a.addressLine1].map((x) => (x || '').trim()).filter(Boolean);
+            const text = parts.join(', ');
+            const city = (a.city || '').trim();
+            // the first line often already ends with the city: do not repeat it
+            return city && !text.toLowerCase().includes(city.toLowerCase()) ? `${text}${text ? ', ' : ''}${city}` : text || city || 'Address not available';
           })(),
           lat: apiData.address?.lat || 0,
           lng: apiData.address?.lng || 0,
-          distance: apiData.distance ? `${apiData.distance.toFixed(1)} km` : 'N/A'
+          distance: apiData.distance ? `${apiData.distance.toFixed(1)} km` : null
         },
         // Price Breakdown
         basePrice: parseFloat(apiData.basePrice || 0),
@@ -314,7 +321,7 @@ export default function BookingDetails() {
       setIsCashModalOpen(true);
     } else {
       // Navigate to the full page billing flow
-      navigate(`/vendor/booking/${booking.id || id}/billing`);
+      navigate(`/vendor/booking/${booking.id || id}/billing`, { replace: true });
     }
   };
 
@@ -372,7 +379,7 @@ export default function BookingDetails() {
   if (loading && !booking) {
     return (
       <div className="min-h-screen bg-[#F8FAFC] pb-24">
-        <Header title="Booking Details" showBack onBack={() => navigate('/vendor/jobs')} />
+        <Header title="Booking Details" showBack onBack={() => navigate('/vendor/jobs', { replace: true })} />
         <div className="max-w-xl mx-auto px-4 py-6 space-y-4">
           <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 h-36 animate-pulse" />
           <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 h-28 animate-pulse" />
@@ -391,7 +398,7 @@ export default function BookingDetails() {
         <h3 className="text-sm font-extrabold text-slate-900 mb-1">Booking Not Found</h3>
         <p className="text-xs text-slate-500 mb-5 max-w-xs">The requested job details could not be retrieved.</p>
         <button
-          onClick={() => navigate('/vendor/jobs')}
+          onClick={() => navigate('/vendor/jobs', { replace: true })}
           className="px-6 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-md active:scale-95 transition-all"
         >
           Back to Jobs
@@ -503,169 +510,151 @@ export default function BookingDetails() {
   const finalTotal = bill?.grandTotal || (booking?.finalAmount || 0);
   const hasBill = !!bill;
 
-  const handleBack = () => {
-    // When job is completed or cancelled, pressing back should return to Jobs list, not billing
-    if (['completed', 'cancelled'].includes(booking?.status?.toLowerCase())) {
-      navigate('/vendor/jobs');
-      return;
+  const handleArrived = async () => {
+    try {
+      setIsVisitModalOpen(true);
+      await vendorReached(id);
+    } catch (err) {
+      console.error('Failed to notify reached:', err);
     }
+  };
+
+  // The one next step for this job, shown in the fixed bottom bar
+  const st = String(booking?.status || '').toLowerCase();
+  const isSettled = ['completed', 'cancelled', 'rejected'].includes(st)
+    || ['success', 'paid'].includes(String(booking?.paymentStatus || '').toLowerCase());
+  let primaryAction = null;
+  if (booking && !isSettled) {
+    if (['confirmed', 'assigned', 'accepted'].includes(st)) {
+      primaryAction = { label: 'Start journey', Icon: FiNavigation, onClick: handleStartJourney, color: '#059669' };
+    } else if (st === 'journey_started') {
+      primaryAction = { label: "I've arrived", Icon: FiMapPin, onClick: handleArrived, color: '#2563EB' };
+    } else if (['visited', 'in_progress'].includes(st)) {
+      primaryAction = { label: 'Finish work & upload photos', Icon: FiCheckCircle, onClick: () => setIsWorkDoneModalOpen(true), color: '#059669' };
+    } else if (canCollectCash(booking)) {
+      const awaitingOtp = st === 'awaiting_payment' && (booking.customerConfirmationOTP || booking.paymentOtp);
+      primaryAction = awaitingOtp
+        ? { label: 'Enter payment OTP', Icon: FiDollarSign, onClick: () => setIsOtpModalOpen(true), color: '#2563EB' }
+        : { label: booking.paymentMethod === 'plan_benefit' ? 'Prepare final bill' : 'Prepare bill & collect cash', Icon: FiDollarSign, onClick: () => navigate(`/vendor/booking/${booking.id || id}/billing`, { replace: true }), color: '#2563EB' };
+    }
+  }
+  const showNavigate = ['confirmed', 'assigned', 'accepted', 'journey_started'].includes(st);
+
+  // Back goes to the page we came from. Billing and the map no longer leave extra copies of this page in history,
+  // so there is nothing to skip over and no loop between Jobs and Details.
+  const handleBack = () => {
     if (window.history.state?.idx > 0) {
       navigate(-1);
     } else {
-      navigate('/vendor/jobs');
+      navigate('/vendor/jobs', { replace: true });
     }
   };
 
   return (
-    <div className="min-h-screen pb-20" style={{ background: themeColors.backgroundGradient }}>
+    <div className={`min-h-screen ${primaryAction ? 'pb-32' : 'pb-20'}`} style={{ background: themeColors.backgroundGradient }}>
       <Header title="Booking Details" onBack={handleBack} />
 
-      <main className="px-4 py-6">
-        {/* Service Type Card */}
-        <div
-          className="bg-white rounded-xl p-4 mb-4 shadow-md"
-          style={{
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Service Type</p>
-              <p className="text-lg font-bold" style={{ color: themeColors.button }}>
-                {booking.serviceType}
-              </p>
+      <main className="px-4 py-4">
+        {/* Service + status */}
+        {(() => {
+          const st = String(booking.status || '').toLowerCase();
+          const tone = st === 'completed' ? 'bg-emerald-50 text-emerald-700'
+            : st === 'cancelled' || st === 'rejected' ? 'bg-rose-50 text-rose-700'
+              : 'bg-amber-50 text-amber-700';
+          return (
+            <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">Service</p>
+                <p className="truncate text-base font-bold text-gray-900">{booking.serviceType}</p>
+              </div>
+              <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold capitalize ${tone}`}>
+                {booking.status?.replace(/_/g, ' ')}
+              </span>
             </div>
-            <div className="flex flex-col items-end gap-1">
+          );
+        })()}
+
+        {/* Customer */}
+        <div className="mb-3 flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500">
+            <FiUser className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-gray-900">{booking.user?.name || booking.customerName || 'Customer'}</p>
+            <p className="text-xs text-gray-500">{booking.user?.phone || booking.customerPhone || 'Phone hidden'}</p>
+          </div>
+          <button
+            onClick={() => setIsChatOpen(true)}
+            className="flex h-10 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-transform active:scale-95"
+            style={{ backgroundColor: `${themeColors.button}12`, color: themeColors.button }}
+            title="Chat with customer"
+          >
+            <FiMessageSquare className="h-4 w-4" /> Chat
+          </button>
+          <button
+            onClick={handleCallUser}
+            className="flex h-10 w-10 items-center justify-center rounded-full transition-transform active:scale-95"
+            style={{ backgroundColor: `${themeColors.button}12`, color: themeColors.button }}
+            title="Call customer"
+          >
+            <FiPhone className="h-[18px] w-[18px]" />
+          </button>
+        </div>
+
+        {/* Address + map */}
+        {(() => {
+          const closed = ['completed', 'cancelled', 'rejected'].includes(String(booking.status || '').toLowerCase());
+          const hasCoordinates = booking.location.lat && booking.location.lng && booking.location.lat !== 0 && booking.location.lng !== 0;
+          const mapQuery = hasCoordinates ? `${booking.location.lat},${booking.location.lng}` : encodeURIComponent(booking.location.address);
+          const mapPath = `/vendor/booking/${booking.id || id}/map`;
+          return (
+            <div className="mb-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+              <div className="flex items-start gap-3">
+                <FiMapPin className="mt-0.5 h-[18px] w-[18px] shrink-0" style={{ color: themeColors.icon }} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">Address</p>
+                  <p className="mt-0.5 text-sm leading-snug text-gray-800">{booking.location.address}</p>
+                  {booking.location.distance && !closed && (
+                    <p className="mt-1 text-xs text-gray-500">{booking.location.distance} away</p>
+                  )}
+                </div>
+              </div>
+
               <div
-                className="px-3 py-1 rounded-full text-sm font-semibold capitalize"
-                style={{
-                  background: `${themeColors.button}15`,
-                  color: themeColors.button,
-                }}
+                className={`relative mt-3 w-full cursor-pointer overflow-hidden rounded-xl bg-gray-100 ${closed ? 'h-28' : 'h-40'}`}
+                onClick={() => navigate(mapPath)}
               >
-                {booking.status?.replace('_', ' ')}
+                <iframe
+                  title="Job location"
+                  width="100%"
+                  height="100%"
+                  frameBorder="0"
+                  style={{ border: 0, pointerEvents: 'none' }}
+                  src={`https://maps.google.com/maps?q=${mapQuery}&z=15&output=embed`}
+                  tabIndex="-1"
+                />
+              </div>
+
+              <div className="mt-3 flex gap-2">
+                <button
+                  onClick={() => navigate(mapPath)}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-semibold transition-transform active:scale-95"
+                  style={{ borderColor: `${themeColors.button}55`, color: themeColors.button }}
+                >
+                  <FiMapPin className="h-4 w-4" /> View map
+                </button>
+                {!closed && (
+                  <button
+                    onClick={() => navigate(mapPath)}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-teal-600 py-2.5 text-sm font-semibold text-white transition-transform active:scale-95"
+                  >
+                    <FiNavigation className="h-4 w-4" /> Navigate
+                  </button>
+                )}
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* User Info Card */}
-        <div
-          className="bg-white rounded-xl p-4 mb-4 shadow-md"
-          style={{
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
-          }}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-3">
-              <div
-                className="w-12 h-12 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: `${themeColors.icon}15` }}
-              >
-                <FiUser className="w-6 h-6" style={{ color: themeColors.icon }} />
-              </div>
-              <div>
-                <p className="font-semibold text-gray-800">{booking.user?.name || booking.customerName || 'Customer'}</p>
-                <p className="text-sm text-gray-600">{booking.user?.phone || booking.customerPhone || 'Phone hidden'}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setIsChatOpen(true)}
-                className="px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-xs font-bold transition-all active:scale-95 shadow-2xs cursor-pointer"
-                style={{
-                  backgroundColor: `${themeColors.button}15`,
-                  color: themeColors.button,
-                  border: `1px solid ${themeColors.button}30`
-                }}
-                title="Chat with Customer"
-              >
-                <FiMessageSquare className="w-4 h-4" />
-                <span>Chat</span>
-              </button>
-
-              <button
-                onClick={handleCallUser}
-                className="p-2 rounded-full hover:bg-gray-100 transition-colors"
-                style={{ backgroundColor: `${themeColors.button}15` }}
-                title="Call Customer"
-              >
-                <FiPhone className="w-5 h-5" style={{ color: themeColors.button }} />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Address Card with Map */}
-        <div
-          className="bg-white rounded-xl p-4 mb-4 shadow-md"
-          style={{
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
-          }}
-        >
-          <div className="flex items-start gap-3 mb-3">
-            <FiMapPin className="w-5 h-5 mt-0.5" style={{ color: themeColors.icon }} />
-            <div className="flex-1">
-              <p className="text-sm text-gray-600 mb-1">Address</p>
-              <p className="font-semibold text-gray-800">{booking.location.address}</p>
-              <p className="text-sm text-gray-500 mt-1">{booking.location.distance} away</p>
-            </div>
-          </div>
-
-          {/* Map Embed */}
-          <div className="w-full h-48 rounded-lg overflow-hidden mb-3 bg-gray-200 relative group cursor-pointer" onClick={() => navigate(`/vendor/booking/${booking.id}/map`)}>
-            {(() => {
-              const hasCoordinates = booking.location.lat && booking.location.lng && booking.location.lat !== 0 && booking.location.lng !== 0;
-              const mapQuery = hasCoordinates
-                ? `${booking.location.lat},${booking.location.lng}`
-                : encodeURIComponent(booking.location.address);
-
-              return (
-                <>
-                  <iframe
-                    width="100%"
-                    height="100%"
-                    frameBorder="0"
-                    style={{ border: 0, pointerEvents: 'none' }}
-                    src={`https://maps.google.com/maps?q=${mapQuery}&z=15&output=embed`}
-                    allowFullScreen
-                    tabIndex="-1"
-                  ></iframe>
-                  {/* Overlay to intercept clicks */}
-                  <div className="absolute inset-0 bg-transparent group-hover:bg-black/5 transition-colors flex items-center justify-center">
-                    <span className="bg-white/90 px-3 py-1 rounded-full text-xs font-medium text-gray-700 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity">
-                      View Full Map
-                    </span>
-                  </div>
-                </>
-              );
-            })()}
-          </div>
-
-          <div className="flex gap-3 mt-4">
-            <button
-              onClick={() => navigate(`/vendor/booking/${booking.id || id}/map`)}
-              className="flex-1 py-3.5 rounded-xl font-bold border-2 flex items-center justify-center gap-2 transition-all active:scale-95 bg-white"
-              style={{
-                borderColor: themeColors.button,
-                color: themeColors.button,
-              }}
-            >
-              <FiMapPin className="w-5 h-5" />
-              View Map
-            </button>
-            <button
-              onClick={() => navigate(`/vendor/booking/${booking.id || id}/map`)}
-              className="flex-1 py-3.5 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all active:scale-95 shadow-lg shadow-teal-200"
-              style={{
-                background: 'linear-gradient(135deg, #0d9488, #0f766e)',
-              }}
-            >
-              <FiNavigation className="w-5 h-5" />
-              Live Navigation
-            </button>
-          </div>
-        </div>
+          );
+        })()}
 
         {/* Service Description */}
         {/* Service Description */}
@@ -1042,7 +1031,7 @@ export default function BookingDetails() {
 
               <div className="flex flex-col gap-3 w-full">
                 <button
-                  onClick={() => navigate(`/vendor/booking/${booking.id || id}/billing`)}
+                  onClick={() => navigate(`/vendor/booking/${booking.id || id}/billing`, { replace: true })}
                   disabled={loading}
                   className="w-full py-4 rounded-xl font-bold bg-blue-600 text-white flex items-center justify-center gap-2 transition-all active:scale-95 shadow-lg"
                   style={{ background: 'linear-gradient(135deg, #3B82F6, #2563EB)' }}
@@ -1182,7 +1171,7 @@ export default function BookingDetails() {
               <h3 className="text-sm font-black text-emerald-900">Job Completed & Settled</h3>
               <p className="text-xs text-emerald-700 mt-1">This service is complete. Payment of ₹{(booking.finalAmount || 0).toLocaleString()} has been verified.</p>
             </div>
-          ) : (
+          ) : SHOW_INLINE_ACTIONS && (
             <div className="space-y-3 pt-2">
               {/* Confirmed / Accepted -> Start Journey */}
               {(booking.status === 'confirmed' || booking.status === 'assigned' || booking.status === 'accepted') && (
@@ -1246,6 +1235,39 @@ export default function BookingDetails() {
       </main>
 
 
+      {/* Fixed action bar: the next step for this job is always one tap away */}
+      {primaryAction && (
+        <div className="fixed inset-x-0 bottom-0 z-30 flex justify-center border-t border-gray-100 bg-white/95 backdrop-blur" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+          <div className="flex w-full max-w-xl items-center gap-2 px-4 py-3">
+            <button
+              onClick={handleCallUser}
+              aria-label="Call customer"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 active:scale-95 transition-transform"
+            >
+              <FiPhone className="h-5 w-5" />
+            </button>
+            {showNavigate && (
+              <button
+                onClick={() => navigate(`/vendor/booking/${booking.id || id}/map`)}
+                aria-label="Navigate to customer"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 active:scale-95 transition-transform"
+              >
+                <FiNavigation className="h-5 w-5" />
+              </button>
+            )}
+            <button
+              onClick={primaryAction.onClick}
+              disabled={actionLoading || loading}
+              className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold text-white transition-transform active:scale-[0.98] disabled:opacity-60"
+              style={{ backgroundColor: primaryAction.color }}
+            >
+              <primaryAction.Icon className="h-5 w-5 shrink-0" />
+              <span className="truncate">{primaryAction.label}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Cash Collection / OTP Modal */}
       <CashCollectionModal
         isOpen={isCashModalOpen}
@@ -1289,7 +1311,7 @@ export default function BookingDetails() {
             await completeSelfJob(id, { workPhotos: photos });
             toast.success('Work done. Now prepare the bill.');
             setIsWorkDoneModalOpen(false);
-            navigate(`/vendor/booking/${booking?.id || booking?._id || id}/billing`);
+            navigate(`/vendor/booking/${booking?.id || booking?._id || id}/billing`, { replace: true });
           } catch (err) {
             toast.error(err.response?.data?.message || 'Failed to complete job');
           } finally {

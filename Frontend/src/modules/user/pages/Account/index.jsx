@@ -320,70 +320,7 @@ const Account = () => {
             </div>
           </section>
 
-          {/* ACTIVE MEMBERSHIP PLAN CARD */}
-          {userProfile.plans && userProfile.plans.isActive ? (
-            <section
-              onClick={() => navigate('/user/my-plan')}
-              className="relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white shadow-md cursor-pointer group"
-            >
-              <div className="flex items-center justify-between relative z-10">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-1.5 text-white/90">
-                    <FiShield className="w-4 h-4" />
-                    <span className="text-[10px] font-black uppercase tracking-widest">
-                      Active Membership
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-black text-white">{userProfile.plans.name}</h3>
-                  <p className="text-xs text-white/90 font-medium">
-                    Valid until {new Date(userProfile.plans.expiry).toLocaleDateString()}
-                  </p>
-                </div>
-                <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white group-hover:rotate-12 transition-transform">
-                  <FiZap className="w-6 h-6 fill-white" />
-                </div>
-              </div>
-            </section>
-          ) : (
-            <section
-              onClick={() => navigate('/user/my-plan')}
-              className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex items-center justify-between cursor-pointer group hover:bg-amber-500/15 transition-all"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
-                  <FiZap className="w-5 h-5 fill-white" />
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-sm font-black text-slate-900">
-                    Join Zippto Plus Membership
-                  </h4>
-                  <p className="text-[11px] text-slate-600 font-medium">
-                    Save up to 15% on every booking & priority technician dispatch
-                  </p>
-                </div>
-              </div>
-              <FiChevronRight className="w-5 h-5 text-slate-500 group-hover:translate-x-0.5 transition-transform shrink-0" />
-            </section>
-          )}
-
           {/* CATEGORIZED MENU NAVIGATION GROUPS */}
-
-          {/* GROUP 1: SHOPPING & SERVICES */}
-          <section className="space-y-2.5">
-            <h3 className="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest px-1">
-              Shopping & Services
-            </h3>
-            <div className="grid grid-cols-1 gap-2.5">
-              <MenuItem
-                icon={FiFileText}
-                title="My Plans & Subscriptions"
-                subtitle="Manage active Zippto protection plans and service passes"
-                onClick={() => navigate('/user/my-plan')}
-                iconBg="bg-blue-50"
-                iconColor="text-blue-600"
-              />
-            </div>
-          </section>
 
           {/* GROUP 2: ACTIVITY & HISTORY */}
           <section className="space-y-2.5">
