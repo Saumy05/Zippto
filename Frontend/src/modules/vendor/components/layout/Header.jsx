@@ -143,7 +143,7 @@ const Header = memo(({
   // Every page except Home: back arrow + title (+ bell on Jobs / Wallet)
   if (!isHome) {
     return (
-      <header className="sticky-header sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+      <header className="sticky-header sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs" style={{ paddingTop: 0 }}>
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <motion.button
@@ -167,7 +167,7 @@ const Header = memo(({
 
   // Home: branded header
   return (
-    <header className="sticky-header sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+    <header className="sticky-header sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs" style={{ paddingTop: 0 }}>
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-2 sm:gap-4">
 
         {/* Logo, title and city */}
