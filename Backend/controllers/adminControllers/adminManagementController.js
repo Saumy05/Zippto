@@ -1,5 +1,27 @@
 const Admin = require('../../models/Admin');
+const AdminRole = require('../../models/AdminRole');
 const { validationResult } = require('express-validator');
+const { effectivePermissions, sanitizePermissions } = require('../../utils/adminPermissions');
+
+/**
+ * Work out what to store from a request body: an explicit permissions list/map wins, else a saved role's keys.
+ * Returns { permissions, roleId } (undefined = leave unchanged), or { error }.
+ */
+const resolvePermissions = async (body) => {
+  let roleId;
+  let permissions;
+  if (body.roleId !== undefined) {
+    if (!body.roleId) roleId = null;
+    else {
+      const role = await AdminRole.findById(body.roleId).lean().catch(() => null);
+      if (!role) return { error: 'Selected role not found' };
+      roleId = role._id;
+      if (body.permissions === undefined) permissions = sanitizePermissions(role.permissionKeys);
+    }
+  }
+  if (body.permissions !== undefined) permissions = sanitizePermissions(body.permissions);
+  return { permissions, roleId };
+};
 
 /**
  * Get all admins (Super Admin only)
@@ -9,11 +31,12 @@ const getAllAdmins = async (req, res) => {
     const admins = await Admin.find()
       .select('-password')
       .populate('cityId', 'name')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
     res.status(200).json({
       success: true,
-      data: admins
+      data: admins.map((a) => ({ ...a, permissions: effectivePermissions(a), customPermissions: a.permissions !== null && a.permissions !== undefined }))
     });
   } catch (error) {
     console.error('Get all admins error:', error);
@@ -46,12 +69,17 @@ const createAdmin = async (req, res) => {
       });
     }
 
-    // Create new admin
+    const resolved = await resolvePermissions(req.body);
+    if (resolved.error) return res.status(400).json({ success: false, message: resolved.error });
+
+    // Create new admin. A new regular admin starts with NO permissions unless the super admin picked some.
     const admin = await Admin.create({
       name,
       email,
       password,
       role: role || 'admin',
+      permissions: resolved.permissions || sanitizePermissions([]),
+      roleId: resolved.roleId || null,
       cityId: cityId || null,
       cityName: cityName || ''
     });
@@ -64,6 +92,8 @@ const createAdmin = async (req, res) => {
         name: admin.name,
         email: admin.email,
         role: admin.role,
+        permissions: effectivePermissions(admin),
+        roleId: admin.roleId,
         cityId: admin.cityId,
         cityName: admin.cityName
       }
@@ -208,6 +238,11 @@ module.exports = {
         admin.role = role;
       }
 
+      const resolved = await resolvePermissions(req.body);
+      if (resolved.error) return res.status(400).json({ success: false, message: resolved.error });
+      if (resolved.permissions !== undefined) { admin.permissions = resolved.permissions; admin.markModified('permissions'); }
+      if (resolved.roleId !== undefined) admin.roleId = resolved.roleId;
+
       await admin.save();
 
       // Populate city for response
@@ -221,6 +256,8 @@ module.exports = {
           name: admin.name,
           email: admin.email,
           role: admin.role,
+          permissions: effectivePermissions(admin),
+          roleId: admin.roleId,
           cityId: admin.cityId,
           cityName: admin.cityName,
           isActive: admin.isActive

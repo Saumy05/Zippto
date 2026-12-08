@@ -5,7 +5,7 @@ const { isAdmin, isSuperAdmin } = require('../../middleware/roleMiddleware');
 const { getSettings, updateSettings } = require('../../controllers/adminControllers/settingsController');
 
 // All routes are protected and for admin only
-router.use(authenticate, isAdmin);
+router.use('/settings', authenticate, isAdmin);
 
 router.route('/settings')
   .get(getSettings)

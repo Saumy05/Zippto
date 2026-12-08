@@ -1,4 +1,5 @@
 const { USER_ROLES } = require('../utils/constants');
+const { effectivePermissions } = require('../utils/adminPermissions');
 
 /**
  * Role-based authorization middleware
@@ -64,7 +65,23 @@ const isSuperAdmin = async (req, res, next) => {
   }
 };
 
+/**
+ * Permission middleware. Super admins always pass; others need ONE of the keys.
+ * Usage: requireAnyPermission('vendors.view', 'reports.view')
+ */
+const requireAnyPermission = (...keys) => (req, res, next) => {
+  const admin = req.user;
+  if (!admin) return res.status(401).json({ success: false, message: 'Authentication required.' });
+  if (admin.role === 'super_admin') return next();
+  const perms = effectivePermissions(admin);
+  if (keys.some((k) => perms[k])) return next();
+  return res.status(403).json({ success: false, message: `Access denied. You do not have "${keys[0]}" permission.` });
+};
+const requirePermission = (key) => requireAnyPermission(key);
+
 module.exports = {
+  requirePermission,
+  requireAnyPermission,
   isUser,
   isVendor,
   isAdmin,

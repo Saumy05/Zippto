@@ -9,7 +9,7 @@ const {
   deleteCoupon
 } = require('../../controllers/adminControllers/couponManagementController');
 
-router.use(authenticate, isAdmin);
+router.use('/coupons', authenticate, isAdmin);
 
 router.get('/coupons', getAllCoupons);
 router.post('/coupons', createCoupon);

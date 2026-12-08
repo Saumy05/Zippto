@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import AdminLayout from '../components/layout/AdminLayout';
 import ProtectedRoute from '../../../components/auth/ProtectedRoute';
 import PublicRoute from '../../../components/auth/PublicRoute';
+import PermissionRoute from '../components/common/PermissionRoute';
 import useAppNotifications from '../../../hooks/useAppNotifications.jsx';
 
 // Login page (not lazy loaded for faster initial access)
@@ -28,6 +29,7 @@ const AdminInvoicePage = lazy(() => import('../pages/Bookings/InvoicePage'));
 const Coupons = lazy(() => import('../pages/Coupons'));
 const Tickets = lazy(() => import('../pages/Tickets'));
 const CMS = lazy(() => import('../pages/CMS'));
+const Roles = lazy(() => import('../pages/Roles'));
 const CustomizationSettings = lazy(() => import('../pages/CustomizationSettings'));
 
 // Loading fallback component
@@ -54,25 +56,26 @@ const AdminRoutes = () => {
             <AdminLayout />
           </ProtectedRoute>
         }>
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="users/*" element={<Users />} />
-          <Route path="vendors/*" element={<Vendors />} />
-          <Route path="bookings" element={<Bookings />} />
+          <Route index element={<PermissionRoute anyOf={["dashboard.view"]}><Navigate to="dashboard" replace /></PermissionRoute>} />
+          <Route path="dashboard" element={<PermissionRoute anyOf={["dashboard.view"]}><Dashboard /></PermissionRoute>} />
+          <Route path="users/*" element={<PermissionRoute anyOf={["users.view"]}><Users /></PermissionRoute>} />
+          <Route path="vendors/*" element={<PermissionRoute anyOf={["vendors.view"]}><Vendors /></PermissionRoute>} />
+          <Route path="bookings" element={<PermissionRoute anyOf={["bookings.view"]}><Bookings /></PermissionRoute>} />
           <Route path="bookings/:id/invoice" element={<AdminInvoicePage />} />
-          <Route path="bookings/tracking" element={<BookingTracking />} />
+          <Route path="bookings/tracking" element={<PermissionRoute anyOf={["bookings.view"]}><BookingTracking /></PermissionRoute>} />
           <Route path="bookings/notifications" element={<Navigate to="/admin/notifications" replace />} />
-          <Route path="user-categories/*" element={<UserCategories />} />
-          <Route path="payments/*" element={<Payments />} />
-          <Route path="reports/*" element={<Reports />} />
+          <Route path="user-categories/*" element={<PermissionRoute anyOf={["catalog.view"]}><UserCategories /></PermissionRoute>} />
+          <Route path="payments/*" element={<PermissionRoute anyOf={["payments.view"]}><Payments /></PermissionRoute>} />
+          <Route path="reports/*" element={<PermissionRoute anyOf={["reports.view"]}><Reports /></PermissionRoute>} />
           <Route path="notifications/*" element={<Notifications />} />
-          <Route path="plans" element={<Plans />} />
-          <Route path="reviews" element={<Reviews />} />
+          <Route path="plans" element={<PermissionRoute anyOf={["plans.view"]}><Plans /></PermissionRoute>} />
+          <Route path="reviews" element={<PermissionRoute anyOf={["reviews.view"]}><Reviews /></PermissionRoute>} />
           <Route path="integrations" element={<Integrations />} />
-          <Route path="coupons" element={<Coupons />} />
-          <Route path="tickets" element={<Tickets />} />
-          <Route path="cms" element={<CMS />} />
-          <Route path="settlements/*" element={<Settlements />} />
+          <Route path="coupons" element={<PermissionRoute anyOf={["coupons.view"]}><Coupons /></PermissionRoute>} />
+          <Route path="tickets" element={<PermissionRoute anyOf={["tickets.view"]}><Tickets /></PermissionRoute>} />
+          <Route path="cms" element={<PermissionRoute anyOf={["cms.view"]}><CMS /></PermissionRoute>} />
+          <Route path="settlements/*" element={<PermissionRoute anyOf={["settlements.view"]}><Settlements /></PermissionRoute>} />
+          <Route path="roles" element={<PermissionRoute superOnly><Roles /></PermissionRoute>} />
           <Route path="settings/*" element={<Settings />} />
           <Route path="customization-settings" element={<CustomizationSettings />} />
           <Route path="customization" element={<CustomizationSettings />} />

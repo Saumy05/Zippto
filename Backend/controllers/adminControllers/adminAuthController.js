@@ -1,3 +1,4 @@
+const { effectivePermissions } = require('../../utils/adminPermissions');
 const Admin = require('../../models/Admin');
 const { generateTokenPair } = require('../../utils/tokenService');
 const { USER_ROLES } = require('../../utils/constants');
@@ -103,6 +104,7 @@ const login = async (req, res) => {
         email: admin.email,
         phone: admin.phone,
         role: admin.role,
+        permissions: effectivePermissions(admin),
         cityId: admin.cityId,
         cityName: admin.cityName
       },
@@ -192,6 +194,7 @@ const getProfile = async (req, res) => {
         name: admin.name,
         email: admin.email,
         role: admin.role,
+        permissions: effectivePermissions(admin),
         cityId: admin.cityId,
         cityName: admin.cityName
       }

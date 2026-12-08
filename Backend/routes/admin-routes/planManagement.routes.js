@@ -18,12 +18,12 @@ router.get('/plans', authenticate, getAllPlans);
 router.get('/plans/:id', authenticate, getPlanById);
 
 // POST /api/admin/plans - Create new plan
-router.post('/plans', authenticate, isAdmin, isSuperAdmin, createPlan);
+router.post('/plans', authenticate, isAdmin, createPlan);
 
 // PUT /api/admin/plans/:id - Update plan
-router.put('/plans/:id', authenticate, isAdmin, isSuperAdmin, updatePlan);
+router.put('/plans/:id', authenticate, isAdmin, updatePlan);
 
 // DELETE /api/admin/plans/:id - Delete plan
-router.delete('/plans/:id', authenticate, isAdmin, isSuperAdmin, deletePlan);
+router.delete('/plans/:id', authenticate, isAdmin, deletePlan);
 
 module.exports = router;

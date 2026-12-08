@@ -10,7 +10,7 @@ const {
 } = require('../../controllers/adminControllers/adminReportController');
 
 // All routes require authentication and admin role
-router.use(authenticate, isAdmin, isSuperAdmin); // finance/oversight: super admin only (matches the admin menu)
+router.use('/reports', authenticate, isAdmin); // permission checked by adminModuleGate
 
 // Report routes
 router.get('/reports/bookings', getBookingReport);

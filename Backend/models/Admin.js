@@ -29,6 +29,18 @@ const adminSchema = new mongoose.Schema({
     enum: ['super_admin', 'admin'],
     default: 'admin'
   },
+  // Saved role this admin was set up from (permissions are copied from it and may differ later)
+  roleId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'AdminRole',
+    default: null
+  },
+  // Granular permissions (flat { 'bookings.view': true }). null = legacy admin: keeps the old default access.
+  // Ignored for super_admin, who has everything.
+  permissions: {
+    type: mongoose.Schema.Types.Mixed,
+    default: null
+  },
   cityId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'City',

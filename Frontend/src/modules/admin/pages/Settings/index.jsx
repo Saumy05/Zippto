@@ -13,6 +13,9 @@ import { cityService } from '../../services/cityService';
 import { DEFAULT_SUPPORTED_LANGUAGES } from '../../../../context/LanguageContext';
 import { broadcastSettingsUpdate } from '../../../../context/SettingsContext';
 import CityManagement from '../Cities';
+import PermissionsEditor from '../../components/common/PermissionsEditor';
+import { buildDefaultPermissions, countEnabledPermissions } from '../../utils/permissionsConfig';
+import { getRoles } from '../../services/adminRoleService';
 import { toast } from 'react-hot-toast';
 
 // Exclusively Indian regional languages and scheduled languages
@@ -109,7 +112,9 @@ const AdminSettings = () => {
   const [admins, setAdmins] = useState([]);
   const [cities, setCities] = useState([]); // State for cities
   const [showAddAdmin, setShowAddAdmin] = useState(false);
-  const [newAdmin, setNewAdmin] = useState({ name: '', email: '', password: '', role: 'admin', cityId: '' }); // Added cityId
+  const emptyAdmin = () => ({ name: '', email: '', password: '', role: 'admin', cityId: '', roleId: '', permissions: buildDefaultPermissions() });
+  const [newAdmin, setNewAdmin] = useState(emptyAdmin);
+  const [adminRoles, setAdminRoles] = useState([]); // saved permission sets the super admin can start from
   const [adminLoading, setAdminLoading] = useState(false);
 
   // Language Management State
@@ -259,6 +264,15 @@ const AdminSettings = () => {
     loadFinancialSettings();
   }, []);
 
+  const loadAdminRoles = async () => {
+    try {
+      const res = await getRoles();
+      setAdminRoles(res?.data || []);
+    } catch (e) {
+      // roles are optional: permissions can still be ticked by hand
+    }
+  };
+
   const loadAdmins = async () => {
     try {
       console.log('Fetching admins list...');
@@ -288,6 +302,7 @@ const AdminSettings = () => {
   useEffect(() => {
     if (isSuperAdmin && (activeView === 'admins' || admins.length === 0)) {
       loadAdmins();
+      loadAdminRoles();
       loadCities(); // Fetch cities as well
     }
   }, [isSuperAdmin, activeView]);
@@ -633,6 +648,12 @@ const AdminSettings = () => {
     try {
       // Prepare payload
       const payload = { ...newAdmin };
+      if (payload.role === 'super_admin') {
+        delete payload.permissions; // super admins have everything
+        delete payload.roleId;
+      } else if (!payload.roleId) {
+        payload.roleId = null;
+      }
       if (payload.cityId) {
         const cityObj = cities.find(c => (c._id || c.id) === payload.cityId);
         if (cityObj) payload.cityName = cityObj.name;
@@ -648,7 +669,7 @@ const AdminSettings = () => {
         await createAdmin(payload);
         toast.success('Admin created successfully');
       }
-      setNewAdmin({ name: '', email: '', password: '', role: 'admin', cityId: '' });
+      setNewAdmin(emptyAdmin());
       setShowAddAdmin(false);
       loadAdmins();
     } catch (error) {
@@ -665,7 +686,9 @@ const AdminSettings = () => {
       email: admin.email,
       role: admin.role,
       password: '',
-      cityId: admin.cityId?._id || admin.cityId || '' // Handle populated or raw ID
+      cityId: admin.cityId?._id || admin.cityId || '', // Handle populated or raw ID
+      roleId: admin.roleId || '',
+      permissions: { ...buildDefaultPermissions(), ...(admin.permissions || {}) }
     });
     setShowAddAdmin(true);
   };
@@ -1399,7 +1422,7 @@ const AdminSettings = () => {
                       <p className="text-sm text-gray-500">Total {admins.length} administrators found</p>
                     </div>
                   </div>
-                  <button onClick={() => { setNewAdmin({ name: '', email: '', password: '', role: 'admin', cityId: '' }); setShowAddAdmin(!showAddAdmin); }}
+                  <button onClick={() => { setNewAdmin(emptyAdmin()); setShowAddAdmin(!showAddAdmin); }}
                     className={`px-5 py-2.5 rounded-lg text-sm font-medium flex items-center gap-2 shadow-lg transition-all ${showAddAdmin ? 'bg-gray-100 text-gray-600' : 'bg-amber-600 text-white hover:bg-amber-700 shadow-amber-100'}`}>
                     {showAddAdmin ? <FiX className="w-4 h-4" /> : <FiPlus className="w-4 h-4" />}
                     {showAddAdmin ? 'Cancel' : 'Add New Admin'}
@@ -1439,6 +1462,35 @@ const AdminSettings = () => {
                           </select>
                         </div>
 
+                        {/* Permissions: the super admin picks exactly what this admin can do */}
+                        {newAdmin.role === 'super_admin' ? (
+                          <p className="mt-4 text-xs text-gray-500">Super admins always have full access to everything.</p>
+                        ) : (
+                          <div className="mt-5 space-y-3">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                              <label className="text-xs font-semibold text-gray-500 uppercase">Start from a saved role</label>
+                              <select
+                                value={newAdmin.roleId || ''}
+                                onChange={e => {
+                                  const role = adminRoles.find(r => r._id === e.target.value);
+                                  setNewAdmin(p => ({
+                                    ...p,
+                                    roleId: e.target.value,
+                                    permissions: role
+                                      ? Object.fromEntries(Object.keys(buildDefaultPermissions()).map(k => [k, role.permissionKeys.includes(k)]))
+                                      : p.permissions
+                                  }));
+                                }}
+                                className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200">
+                                <option value="">Custom (tick below)</option>
+                                {adminRoles.map(r => <option key={r._id} value={r._id}>{r.name} ({r.permissionKeys.length})</option>)}
+                              </select>
+                              <button type="button" onClick={() => navigate('/admin/roles')} className="text-xs font-bold text-amber-700 hover:underline text-left">Manage roles</button>
+                            </div>
+                            <PermissionsEditor permissions={newAdmin.permissions} onChange={perms => setNewAdmin(p => ({ ...p, permissions: perms }))} />
+                          </div>
+                        )}
+
                         <div className="flex justify-end mt-4">
                           <button type="submit" disabled={adminLoading}
                             className="px-6 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-60 font-medium text-sm">
@@ -1457,6 +1509,7 @@ const AdminSettings = () => {
                       <tr className="bg-gray-50 text-gray-600 text-xs uppercase tracking-wider border-b border-gray-100">
                         <th className="px-6 py-4 font-semibold">Administrator</th>
                         <th className="px-6 py-4 font-semibold">Role</th>
+                        <th className="px-6 py-4 font-semibold">Access</th>
                         <th className="px-6 py-4 font-semibold">Assigned City</th>
                         <th className="px-6 py-4 font-semibold">Status</th>
                         <th className="px-6 py-4 font-semibold text-right">Actions</th>
@@ -1483,6 +1536,11 @@ const AdminSettings = () => {
                               }`}>
                               {admin.role === 'super_admin' ? 'Super Admin' : 'Admin'}
                             </span>
+                          </td>
+                          <td className="px-6 py-4 text-xs text-gray-600">
+                            {admin.role === 'super_admin'
+                              ? 'Full access'
+                              : `${countEnabledPermissions(admin.permissions)} permissions${admin.customPermissions ? '' : ' (default)'}`}
                           </td>
                           <td className="px-6 py-4">
                             {admin.cityId ? (
@@ -1527,7 +1585,7 @@ const AdminSettings = () => {
                       ))}
                       {admins.length === 0 && (
                         <tr>
-                          <td colSpan="4" className="px-6 py-12 text-center text-gray-400">
+                          <td colSpan="5" className="px-6 py-12 text-center text-gray-400">
                             <FiUsers className="w-12 h-12 mx-auto mb-3 opacity-20" />
                             <p>No administrators found</p>
                           </td>

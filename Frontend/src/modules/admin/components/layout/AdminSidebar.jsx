@@ -23,6 +23,14 @@ import {
   FiSearch
 } from "react-icons/fi";
 import dashboardService from "../../services/dashboardService";
+import { hasAnyPermission, refreshAdminPermissions } from "../../utils/permissionsConfig";
+
+// Which permission opens each menu module (the server enforces the same keys)
+const ITEM_PERMS = {
+  dashboard: ["dashboard.view"], bookings: ["bookings.view"], users: ["users.view"], vendors: ["vendors.view"],
+  catalog: ["catalog.view"], settlements: ["settlements.view"], payments: ["payments.view"], reports: ["reports.view"],
+  plans: ["plans.view"], cms: ["cms.view"], coupons: ["coupons.view"], tickets: ["tickets.view"], reviews: ["reviews.view"]
+};
 
 // Categorized Visual Hierarchy Navigation Structure
 const navSections = [
@@ -92,7 +100,6 @@ const navSections = [
     items: [
       {
         id: "settlements",
-        superOnly: true,
         label: "Settlements & Dues",
         to: "/admin/settlements",
         Icon: FiDollarSign,
@@ -106,7 +113,6 @@ const navSections = [
       },
       {
         id: "payments",
-        superOnly: true,
         label: "Payments & Ledger",
         to: "/admin/payments",
         Icon: FiDollarSign,
@@ -120,7 +126,6 @@ const navSections = [
       },
       {
         id: "reports",
-        superOnly: true,
         label: "Analytics & Reports",
         to: "/admin/reports",
         Icon: FiFileText,
@@ -134,7 +139,6 @@ const navSections = [
       },
       {
         id: "plans",
-        superOnly: true,
         label: "Subscription Plans",
         to: "/admin/plans",
         Icon: FiPackage
@@ -175,7 +179,6 @@ const navSections = [
       },
       {
         id: "reviews",
-        superOnly: true,
         label: "Ratings & Reviews",
         to: "/admin/reviews",
         Icon: FiStar
@@ -193,7 +196,8 @@ const navSections = [
           { label: "Contact & Support",         to: "/admin/settings/system", superOnly: true },
           { label: "State Management",          to: "/admin/settings/cities", superOnly: true },
           { label: "Languages & Localization",  to: "/admin/settings/languages" },
-          { label: "Manage Admins",             to: "/admin/settings/admins", superOnly: true }
+          { label: "Manage Admins",             to: "/admin/settings/admins", superOnly: true },
+          { label: "Admin Roles",               to: "/admin/roles", superOnly: true }
         ]
       }
     ]
@@ -205,7 +209,7 @@ const AdminSidebar = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
   const [expandedItems, setExpandedItems] = useState({});
   const [menuQuery, setMenuQuery] = useState("");
-  const [adminUser, setAdminUser] = useState({ name: "Admin", email: "", role: "admin" });
+  const [adminUser, setAdminUser] = useState({ name: "Admin", email: "", role: "admin", permissions: undefined });
   const [counts, setCounts] = useState({
     bookings: 0,
     vendors: 0,
@@ -220,11 +224,11 @@ const AdminSidebar = ({ isOpen, onClose }) => {
       .map((sec) => ({
         ...sec,
         items: sec.items
-          .filter((item) => isSuper || !item.superOnly)
+          .filter((item) => isSuper || (!item.superOnly && hasAnyPermission(adminUser, ITEM_PERMS[item.id] || [])))
           .map((item) => (item.children ? { ...item, children: item.children.filter((c) => isSuper || !c.superOnly) } : item))
       }))
       .filter((sec) => sec.items.length > 0);
-  }, [adminUser.role]);
+  }, [adminUser]);
 
   // Sidebar search filters the menu only: a parent match keeps all its children, a child match keeps just that child
   const displaySections = useMemo(() => {
@@ -260,12 +264,20 @@ const AdminSidebar = ({ isOpen, onClose }) => {
         setAdminUser({
           name: stored.name || "Admin",
           email: stored.email || "",
-          role: stored.role || "admin"
+          role: stored.role || "admin",
+          permissions: stored.permissions
         });
       }
     } catch (e) {
       console.error("Failed to parse admin data:", e);
     }
+  }, []);
+
+  // Pick up permission changes made by the super admin without a new login
+  useEffect(() => {
+    refreshAdminPermissions().then((fresh) => {
+      if (fresh) setAdminUser((prev) => ({ ...prev, role: fresh.role || prev.role, permissions: fresh.permissions }));
+    });
   }, []);
 
   // Fetch live badge counters

@@ -9,7 +9,7 @@ const {
 } = require('../../controllers/adminControllers/adminReviewController');
 
 // All routes require authentication and admin role
-router.use(authenticate, isAdmin, isSuperAdmin); // finance/oversight: super admin only (matches the admin menu)
+router.use('/reviews', authenticate, isAdmin); // permission checked by adminModuleGate
 
 // Get all reviews
 router.get('/reviews', getAllReviews);
