@@ -1,5 +1,6 @@
 const Vendor = require('../../models/Vendor');
 const Booking = require('../../models/Booking');
+const Transaction = require('../../models/Transaction');
 const VendorBill = require('../../models/VendorBill');
 const { validationResult } = require('express-validator');
 const { VENDOR_STATUS, BOOKING_STATUS, PAYMENT_STATUS } = require('../../utils/constants');
@@ -785,6 +786,149 @@ const updateVendor = async (req, res) => {
   }
 };
 
+// ---------------------------------------------------------------------------
+// Wallet adjustments (incentive / bonus / manual credit or debit)
+// ---------------------------------------------------------------------------
+const ADJUSTMENT_KINDS = {
+  incentive: { credit: true, label: 'Incentive' },
+  bonus: { credit: true, label: 'Bonus' },
+  adjustment_credit: { credit: true, label: 'Wallet credit' },
+  adjustment_debit: { credit: false, label: 'Wallet debit' },
+  penalty: { credit: false, label: 'Penalty' }
+};
+const MAX_ADJUSTMENT_AMOUNT = 50000;
+
+/**
+ * Add an incentive / bonus / credit to a vendor's withdrawable earnings, or take a debit / penalty from it.
+ * A debit first uses up earnings; whatever earnings cannot cover is added to the vendor's dues instead.
+ * Every call writes one immutable Transaction row (who, why, balance before/after). Mistakes are fixed by a reversing entry.
+ */
+const adjustVendorWallet = async (req, res) => {
+  try {
+    const { kind, amount, reason, bookingId, idempotencyKey } = req.body || {};
+    const cfg = ADJUSTMENT_KINDS[kind];
+    if (!cfg) return res.status(400).json({ success: false, message: 'Invalid adjustment type.' });
+
+    const value = Math.round(Number(amount) * 100) / 100;
+    if (!Number.isFinite(value) || value <= 0) {
+      return res.status(400).json({ success: false, message: 'Amount must be greater than 0.' });
+    }
+    if (value > MAX_ADJUSTMENT_AMOUNT) {
+      return res.status(400).json({ success: false, message: `A single adjustment cannot exceed ₹${MAX_ADJUSTMENT_AMOUNT.toLocaleString('en-IN')}.` });
+    }
+    const note = String(reason || '').trim();
+    if (note.length < 5) {
+      return res.status(400).json({ success: false, message: 'A reason of at least 5 characters is required.' });
+    }
+    if (bookingId && !mongoose.Types.ObjectId.isValid(bookingId)) {
+      return res.status(400).json({ success: false, message: 'Invalid booking reference.' });
+    }
+    const key = idempotencyKey ? String(idempotencyKey).slice(0, 100) : null;
+    if (key) {
+      const existing = await Transaction.findOne({ 'metadata.idempotencyKey': key });
+      if (existing) return res.status(200).json({ success: true, duplicate: true, data: existing });
+    }
+
+    const scope = await getCityScope(req);
+    const vendor = await Vendor.findById(req.params.id).select('name businessName address wallet');
+    if (!vendor || !vendorInScope(scope, vendor)) return notFound(res, 'Vendor');
+
+    // One atomic update, so a booking payout landing at the same moment cannot be overwritten
+    const update = cfg.credit
+      ? { $inc: { 'wallet.earnings': value } }
+      : [{
+          $set: {
+            'wallet.dues': { $add: [{ $ifNull: ['$wallet.dues', 0] }, { $max: [0, { $subtract: [value, { $ifNull: ['$wallet.earnings', 0] }] }] }] },
+            'wallet.earnings': { $max: [0, { $subtract: [{ $ifNull: ['$wallet.earnings', 0] }, value] }] }
+          }
+        }];
+    const before = await Vendor.findOneAndUpdate({ _id: vendor._id }, update, { new: false }).select('wallet.earnings wallet.dues');
+    const earningsBefore = before.wallet?.earnings || 0;
+    const duesBefore = before.wallet?.dues || 0;
+    const fromEarnings = cfg.credit ? value : Math.min(value, earningsBefore);
+    const toDues = cfg.credit ? 0 : Math.round((value - fromEarnings) * 100) / 100;
+    const earningsAfter = cfg.credit ? earningsBefore + value : earningsBefore - fromEarnings;
+    const duesAfter = duesBefore + toDues;
+
+    const admin = req.user;
+    let txn;
+    try {
+      txn = await Transaction.create({
+        vendorId: vendor._id,
+        bookingId: bookingId || null,
+        type: kind,
+        amount: value,
+        status: 'completed',
+        paymentMethod: 'system',
+        description: `${cfg.label}: ${note}`,
+        balanceBefore: earningsBefore,
+        balanceAfter: earningsAfter,
+        metadata: {
+          direction: cfg.credit ? 'credit' : 'debit',
+          reason: note,
+          adminId: admin._id,
+          adminName: admin.name,
+          fromEarnings,
+          addedToDues: toDues,
+          duesBefore,
+          duesAfter,
+          idempotencyKey: key
+        }
+      });
+    } catch (err) {
+      // Ledger row failed after the wallet moved: put the wallet back so money and ledger never disagree
+      await Vendor.updateOne({ _id: vendor._id }, { $set: { 'wallet.earnings': earningsBefore, 'wallet.dues': duesBefore } });
+      if (err.code === 11000) return res.status(200).json({ success: true, duplicate: true });
+      throw err;
+    }
+
+    createNotification({
+      vendorId: vendor._id,
+      type: cfg.credit ? 'wallet_credit' : 'wallet_debit',
+      title: cfg.credit ? `${cfg.label} added: ₹${value}` : `${cfg.label} applied: ₹${value}`,
+      message: note,
+      relatedId: txn._id,
+      relatedType: 'transaction',
+      pushData: { type: cfg.credit ? 'wallet_credit' : 'wallet_debit', link: '/vendor/wallet' }
+    }).catch((e) => console.error('Wallet adjustment notification failed:', e.message));
+
+    res.status(201).json({
+      success: true,
+      message: `${cfg.label} of ₹${value} recorded.`,
+      data: { transaction: txn, wallet: { earnings: earningsAfter, dues: duesAfter } }
+    });
+  } catch (error) {
+    console.error('Adjust vendor wallet error:', error);
+    res.status(500).json({ success: false, message: 'Failed to adjust vendor wallet.' });
+  }
+};
+
+/** History of admin wallet adjustments for one vendor, newest first. */
+const getVendorWalletAdjustments = async (req, res) => {
+  try {
+    const scope = await getCityScope(req);
+    const vendor = await Vendor.findById(req.params.id).select('name businessName address wallet');
+    if (!vendor || !vendorInScope(scope, vendor)) return notFound(res, 'Vendor');
+
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
+    const filter = { vendorId: vendor._id, type: { $in: Object.keys(ADJUSTMENT_KINDS) } };
+    const [items, total] = await Promise.all([
+      Transaction.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Transaction.countDocuments(filter)
+    ]);
+    res.status(200).json({
+      success: true,
+      data: items,
+      wallet: { earnings: vendor.wallet?.earnings || 0, dues: vendor.wallet?.dues || 0 },
+      pagination: { page, limit, total, pages: Math.ceil(total / limit) }
+    });
+  } catch (error) {
+    console.error('Get wallet adjustments error:', error);
+    res.status(500).json({ success: false, message: 'Failed to fetch wallet adjustments.' });
+  }
+};
+
 module.exports = {
   getAllVendors,
   getVendorDetails,
@@ -797,6 +941,8 @@ module.exports = {
   getAllVendorBookings,
   getVendorPaymentsSummary,
   toggleVendorStatus,
-  deleteVendor
+  deleteVendor,
+  adjustVendorWallet,
+  getVendorWalletAdjustments
 };
 

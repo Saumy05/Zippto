@@ -4,10 +4,14 @@ import { FiDollarSign, FiLoader, FiArrowUpRight, FiArrowDownLeft, FiCreditCard }
 import { toast } from 'react-hot-toast';
 import CardShell from '../UserCategories/components/CardShell';
 import adminVendorService from '../../../../services/adminVendorService';
+import WalletAdjustModal from './components/WalletAdjustModal';
+import { hasAnyPermission, getStoredAdmin } from '../../utils/permissionsConfig';
 
 const VendorPayments = () => {
   const [vendors, setVendors] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [adjusting, setAdjusting] = useState(null);
+  const canAdjust = hasAnyPermission(getStoredAdmin(), ['vendors.wallet_adjust']);
 
   useEffect(() => {
     loadPayments();
@@ -87,6 +91,7 @@ const VendorPayments = () => {
                   <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Vendor</th>
                   <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Current Balance</th>
                   <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Total Earnings</th>
+                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Earnings / Dues</th>
                   <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
                   <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Action</th>
                 </tr>
@@ -107,12 +112,22 @@ const VendorPayments = () => {
                       <span className="text-sm text-gray-600">₹{vendor.wallet?.totalEarnings?.toLocaleString() || 0}</span>
                     </td>
                     <td className="px-6 py-4">
+                      <span className="text-sm text-green-700">₹{(vendor.wallet?.earnings || 0).toLocaleString()}</span>
+                      <span className="text-sm text-gray-400"> / </span>
+                      <span className="text-sm text-red-600">₹{(vendor.wallet?.dues || 0).toLocaleString()}</span>
+                    </td>
+                    <td className="px-6 py-4">
                       <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${vendor.approvalStatus === 'approved' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
                         }`}>
                         {vendor.approvalStatus}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-6 py-4 space-x-2 whitespace-nowrap">
+                      {canAdjust && (
+                        <button onClick={() => setAdjusting(vendor)} className="px-4 py-2 rounded-lg text-xs font-bold border border-blue-200 text-blue-700 hover:bg-blue-50">
+                          Adjust
+                        </button>
+                      )}
                       <button
                         className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${vendor.wallet?.balance > 0
                             ? 'bg-blue-600 text-white hover:bg-blue-700'
@@ -130,6 +145,7 @@ const VendorPayments = () => {
           )}
         </div>
       </CardShell>
+      {adjusting && <WalletAdjustModal vendor={adjusting} onClose={() => setAdjusting(null)} onDone={loadPayments} />}
     </div>
   );
 };

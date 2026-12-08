@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { body } = require('express-validator');
 const { authenticate } = require('../../middleware/authMiddleware');
-const { isAdmin } = require('../../middleware/roleMiddleware');
+const { isAdmin, requirePermission } = require('../../middleware/roleMiddleware');
 const {
   getAllVendors,
   getVendorDetails,
@@ -15,7 +15,9 @@ const {
   getAllVendorBookings,
   getVendorPaymentsSummary,
   toggleVendorStatus,
-  deleteVendor
+  deleteVendor,
+  adjustVendorWallet,
+  getVendorWalletAdjustments
 } = require('../../controllers/adminControllers/adminVendorController');
 
 // Validation rules
@@ -37,6 +39,8 @@ router.patch('/vendors/:id/status', authenticate, isAdmin, toggleVendorStatus);
 router.delete('/vendors/:id', authenticate, isAdmin, deleteVendor);
 router.get('/vendors/:id/bookings', authenticate, isAdmin, getVendorBookings);
 router.get('/vendors/:id/earnings', authenticate, isAdmin, getVendorEarnings);
+router.get('/vendors/:id/wallet-adjustments', authenticate, isAdmin, getVendorWalletAdjustments);
+router.post('/vendors/:id/wallet-adjustments', authenticate, isAdmin, requirePermission('vendors.wallet_adjust'), adjustVendorWallet);
 
 module.exports = router;
 

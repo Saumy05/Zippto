@@ -10,7 +10,7 @@ const PERMISSION_GROUPS = [
   { group: 'Vendors & Partners', keys: [{ key: 'vendors.view', label: 'View Vendors' }, { key: 'vendors.manage', label: 'Edit / Approve / Suspend Vendors' }] },
   { group: 'Service Catalog', keys: [{ key: 'catalog.view', label: 'View Categories, Brands, Services' }, { key: 'catalog.manage', label: 'Edit Catalog & Home Showcase' }] },
   { group: 'Settlements & Dues', keys: [{ key: 'settlements.view', label: 'View Settlements' }, { key: 'settlements.manage', label: 'Process Settlements, Withdrawals, Block Vendors' }] },
-  { group: 'Payments & Ledger', keys: [{ key: 'payments.view', label: 'View Payments & Transactions' }] },
+  { group: 'Payments & Ledger', keys: [{ key: 'payments.view', label: 'View Payments & Transactions' }, { key: 'vendors.wallet_adjust', label: 'Add Incentive / Bonus / Wallet Adjustment to Vendors' }] },
   { group: 'Reports', keys: [{ key: 'reports.view', label: 'View Reports & Analytics' }] },
   { group: 'Subscription Plans', keys: [{ key: 'plans.view', label: 'View Plans' }, { key: 'plans.manage', label: 'Create / Edit Plans' }] },
   { group: 'Coupons', keys: [{ key: 'coupons.view', label: 'View Coupons' }, { key: 'coupons.manage', label: 'Create / Edit Coupons' }] },

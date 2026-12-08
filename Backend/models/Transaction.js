@@ -18,7 +18,7 @@ const transactionSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['credit', 'debit', 'refund', 'withdrawal', 'commission', 'cash_collected', 'settlement', 'earnings_credit', 'tds_deduction', 'payment', 'platform_fee', 'convenience_fee', 'gst', 'penalty', 'referral_bonus'],
+    enum: ['credit', 'debit', 'refund', 'withdrawal', 'commission', 'cash_collected', 'settlement', 'earnings_credit', 'tds_deduction', 'payment', 'platform_fee', 'convenience_fee', 'gst', 'penalty', 'referral_bonus', 'incentive', 'bonus', 'adjustment_credit', 'adjustment_debit'],
     required: true
   },
   amount: {
@@ -64,5 +64,7 @@ transactionSchema.index({ userId: 1, createdAt: -1 });
 transactionSchema.index({ vendorId: 1, createdAt: -1 });
 transactionSchema.index({ bookingId: 1 });
 transactionSchema.index({ type: 1, status: 1 });
+// Stops a double-clicked / retried admin wallet adjustment from being applied twice
+transactionSchema.index({ 'metadata.idempotencyKey': 1 }, { unique: true, partialFilterExpression: { 'metadata.idempotencyKey': { $type: 'string' } } });
 
 module.exports = mongoose.model('Transaction', transactionSchema);

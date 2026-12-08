@@ -18,7 +18,11 @@ const MODULES = [
     overrides: [{ re: /^\/users\/bookings/, view: ['users.view', 'bookings.view'], manage: 'bookings.manage' }] },
   { prefix: '/vendors', view: 'vendors.view', manage: 'vendors.manage',
     // Vendor payments are finance data
-    overrides: [{ re: /^\/vendors\/payments/, view: ['vendors.view', 'payments.view'], manage: 'payments.view' }] },
+    overrides: [
+      // Money added to / taken from a vendor wallet: its own permission, never covered by vendors.manage
+      { re: /^\/vendors\/[^/]+\/wallet-adjustments/, view: ['payments.view', 'vendors.wallet_adjust'], manage: 'vendors.wallet_adjust' },
+      { re: /^\/vendors\/payments/, view: ['vendors.view', 'payments.view'], manage: 'payments.view' }
+    ] },
   // The catalogue is also read by bookings / vendors screens
   { prefix: '/categories', view: ['catalog.view', 'bookings.view', 'vendors.view'], manage: 'catalog.manage' },
   { prefix: '/brands', view: ['catalog.view', 'bookings.view', 'vendors.view'], manage: 'catalog.manage' },

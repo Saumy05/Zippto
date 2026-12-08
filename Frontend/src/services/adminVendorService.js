@@ -90,6 +90,22 @@ const adminVendorService = {
   },
 
   /**
+   * Add incentive / bonus / credit, or debit / penalty, to a vendor wallet
+   */
+  adjustVendorWallet: async (id, payload) => {
+    const response = await api.post(`/admin/vendors/${id}/wallet-adjustments`, payload);
+    return response.data;
+  },
+
+  /**
+   * History of wallet adjustments for a vendor
+   */
+  getWalletAdjustments: async (id, params = {}) => {
+    const response = await api.get(`/admin/vendors/${id}/wallet-adjustments`, { params });
+    return response.data;
+  },
+
+  /**
    * Get vendor payments summary
    */
   getVendorPayments: async (params = {}) => {
