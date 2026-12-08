@@ -26,6 +26,8 @@ import dashboardService from "../../services/dashboardService";
 import { hasAnyPermission, refreshAdminPermissions } from "../../utils/permissionsConfig";
 
 // Which permission opens each menu module (the server enforces the same keys)
+// Not city-filtered on the server, so city-assigned admins can't open them
+const NO_CITY_ADMIN_ITEMS = ["settlements", "payments", "reports", "reviews"];
 const ITEM_PERMS = {
   dashboard: ["dashboard.view"], bookings: ["bookings.view"], users: ["users.view"], vendors: ["vendors.view"],
   catalog: ["catalog.view"], settlements: ["settlements.view"], payments: ["payments.view"], reports: ["reports.view"],
@@ -224,7 +226,7 @@ const AdminSidebar = ({ isOpen, onClose }) => {
       .map((sec) => ({
         ...sec,
         items: sec.items
-          .filter((item) => isSuper || (!item.superOnly && hasAnyPermission(adminUser, ITEM_PERMS[item.id] || [])))
+          .filter((item) => isSuper || (!item.superOnly && hasAnyPermission(adminUser, ITEM_PERMS[item.id] || []) && !(adminUser.cityId && NO_CITY_ADMIN_ITEMS.includes(item.id))))
           .map((item) => (item.children ? { ...item, children: item.children.filter((c) => isSuper || !c.superOnly) } : item))
       }))
       .filter((sec) => sec.items.length > 0);
@@ -265,7 +267,8 @@ const AdminSidebar = ({ isOpen, onClose }) => {
           name: stored.name || "Admin",
           email: stored.email || "",
           role: stored.role || "admin",
-          permissions: stored.permissions
+          permissions: stored.permissions,
+          cityId: stored.cityId
         });
       }
     } catch (e) {
@@ -276,7 +279,7 @@ const AdminSidebar = ({ isOpen, onClose }) => {
   // Pick up permission changes made by the super admin without a new login
   useEffect(() => {
     refreshAdminPermissions().then((fresh) => {
-      if (fresh) setAdminUser((prev) => ({ ...prev, role: fresh.role || prev.role, permissions: fresh.permissions }));
+      if (fresh) setAdminUser((prev) => ({ ...prev, role: fresh.role || prev.role, permissions: fresh.permissions, cityId: fresh.cityId }));
     });
   }, []);
 

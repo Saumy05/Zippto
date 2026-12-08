@@ -62,7 +62,7 @@ export const refreshAdminPermissions = async () => {
     const fresh = res?.data;
     if (!fresh) return null;
     const store = sessionStorage.getItem(STORAGE_KEY) ? sessionStorage : localStorage;
-    const merged = { ...getStoredAdmin(), role: fresh.role, permissions: fresh.permissions };
+    const merged = { ...getStoredAdmin(), role: fresh.role, permissions: fresh.permissions, cityId: fresh.cityId?._id || fresh.cityId || null };
     store.setItem(STORAGE_KEY, JSON.stringify(merged));
     return merged;
   } catch (e) {

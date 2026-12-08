@@ -6,6 +6,8 @@ const { isAdmin, requireAnyPermission } = require('./roleMiddleware');
  * Mounted once in front of the admin routers (server.js) so a hidden menu item is not the only lock.
  * Super admin always passes. Paths here are relative to /api/admin.
  * `open` = routes left to their own checks (plans are read by every authenticated user).
+ * `noCityAdmins` = modules whose controllers are not city-filtered: an admin assigned to a city is refused (fail closed),
+ * so they can never see other cities' data. Only super admins and admins with no city can use them.
  * `overrides` = other keys for part of a module (first match wins).
  */
 const MODULES = [
@@ -24,15 +26,15 @@ const MODULES = [
   { prefix: '/vendor-services', view: ['catalog.view', 'vendors.view'], manage: 'catalog.manage' },
   { prefix: '/vendor-parts', view: ['catalog.view', 'vendors.view'], manage: 'catalog.manage' },
   { prefix: '/home-content', view: 'catalog.view', manage: 'catalog.manage' },
-  { prefix: '/settlements', view: 'settlements.view', manage: 'settlements.manage' },
-  { prefix: '/payments', view: 'payments.view', manage: 'payments.view' },
+  { prefix: '/settlements', noCityAdmins: true, view: 'settlements.view', manage: 'settlements.manage' },
+  { prefix: '/payments', noCityAdmins: true, view: 'payments.view', manage: 'payments.view' },
   { prefix: '/transactions', view: ['payments.view', 'users.view'], manage: 'payments.view' },
-  { prefix: '/reports', view: 'reports.view', manage: 'reports.view' },
+  { prefix: '/reports', noCityAdmins: true, view: 'reports.view', manage: 'reports.view' },
   { prefix: '/plans', view: 'plans.view', manage: 'plans.manage', open: [{ method: 'GET', re: /^\/plans(\/[^/]+)?$/ }] },
   { prefix: '/coupons', view: 'coupons.view', manage: 'coupons.manage' },
   { prefix: '/cms', view: 'cms.view', manage: 'cms.manage' },
   { prefix: '/tickets', view: 'tickets.view', manage: 'tickets.manage' },
-  { prefix: '/reviews', view: 'reviews.view', manage: 'reviews.manage' }
+  { prefix: '/reviews', noCityAdmins: true, view: 'reviews.view', manage: 'reviews.manage' }
   // /auth, /search, /upload, /settings (GET), /notifications keep their own checks; /admins, /roles, /cities, PUT /settings are super-admin only in their route files
 ];
 
@@ -50,12 +52,24 @@ const requiredPermission = (method, rawPath) => {
   return READ.has(m) ? rule.view : rule.manage;
 };
 
+/** True when the module is not city-filtered (see noCityAdmins above). */
+const needsNoCity = (rawPath) => {
+  const path = norm(rawPath);
+  const mod = MODULES.find((m) => path === m.prefix || path.startsWith(`${m.prefix}/`));
+  return !!mod?.noCityAdmins;
+};
+
 const adminModuleGate = (req, res, next) => {
   if (req.method === 'OPTIONS') return next();
   const key = requiredPermission(req.method, req.path);
   if (!key) return next();
   const keys = Array.isArray(key) ? key : [key];
-  return authenticate(req, res, () => isAdmin(req, res, () => requireAnyPermission(...keys)(req, res, next)));
+  return authenticate(req, res, () => isAdmin(req, res, () => requireAnyPermission(...keys)(req, res, () => {
+    if (needsNoCity(req.path) && req.user?.role !== 'super_admin' && req.user?.cityId) {
+      return res.status(403).json({ success: false, message: 'This section is not available to city-assigned admins.' });
+    }
+    next();
+  })));
 };
 
-module.exports = { adminModuleGate, requiredPermission, MODULES };
+module.exports = { adminModuleGate, requiredPermission, needsNoCity, MODULES };
