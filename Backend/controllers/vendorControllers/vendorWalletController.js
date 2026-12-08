@@ -78,6 +78,8 @@ const getWallet = async (req, res) => {
         earnings,
         amountDue: dues,
         balance: earnings - dues,
+        // Cash the vendor holds is Zippto's money: only earnings beyond what they owe can be paid out
+        withdrawable: Math.max(0, Math.round((earnings - dues) * 100) / 100),
         totalWithdrawn,
         totalCashCollected,
         totalSettled,
@@ -473,12 +475,15 @@ const requestWithdrawal = async (req, res) => {
       { $group: { _id: null, total: { $sum: '$amount' } } }
     ]);
     const pendingAmount = pendingWithdrawals[0]?.total || 0;
-    const availableEarnings = currentEarnings - pendingAmount;
+    const currentDues = vendor.wallet?.dues || 0;
+    const availableEarnings = Math.max(0, Math.round((currentEarnings - currentDues - pendingAmount) * 100) / 100);
 
     if (amount > availableEarnings) {
       return res.status(400).json({
         success: false,
-        message: `Insufficient earnings. Available: ₹${availableEarnings} (Pending: ₹${pendingAmount})`
+        message: currentDues > 0
+          ? `You can withdraw ₹${availableEarnings} right now. You still hold ₹${currentDues} of cash collected for Zippto, which is adjusted against your earnings first (Pending withdrawals: ₹${pendingAmount}).`
+          : `Insufficient earnings. Available: ₹${availableEarnings} (Pending: ₹${pendingAmount})`
       });
     }
 

@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useLayoutEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { FiClock, FiCheck, FiX, FiDollarSign, FiChevronRight } from 'react-icons/fi';
 import { vendorTheme as themeColors } from '../../../../theme';
 import Header from '../../components/layout/Header';
@@ -7,7 +6,6 @@ import vendorWalletService from '../../../../services/vendorWalletService';
 import { toast } from 'react-hot-toast';
 
 const SettlementHistory = () => {
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [settlements, setSettlements] = useState([]);
   const [filter, setFilter] = useState('all');
@@ -90,7 +88,6 @@ const SettlementHistory = () => {
       <Header
         title="Settlement History"
         showBack={true}
-        onBack={() => navigate('/vendor/wallet')}
       />
 
       <main className="px-4 py-6">

@@ -49,7 +49,9 @@ const SettlementRequest = () => {
       const res = await vendorWalletService.getWallet();
       if (res.success) {
         setWallet(res.data);
-        setFormData(prev => ({ ...prev, amount: res.data.amountDue.toString() }));
+        // What the vendor really owes: cash collected minus their own earnings (those are adjusted first)
+        const net = Math.max(0, Math.round(((res.data.dues || 0) - (res.data.earnings || 0)) * 100) / 100);
+        setFormData(prev => ({ ...prev, amount: net.toString() }));
       }
     } catch (error) {
       toast.error('Failed to load wallet');
@@ -194,8 +196,8 @@ const SettlementRequest = () => {
       return;
     }
 
-    if (parseFloat(formData.amount) > wallet.amountDue) {
-      toast.error(`Amount cannot exceed ₹${wallet.amountDue}`);
+    if (parseFloat(formData.amount) > netOwed) {
+      toast.error(`Amount cannot exceed ₹${netOwed}`);
       return;
     }
 
@@ -211,6 +213,10 @@ const SettlementRequest = () => {
 
     try {
       setSubmitting(true);
+      // Use the vendor's own earnings against the cash they hold first, so only the real balance is paid in
+      if ((wallet.earnings || 0) > 0 && (wallet.dues || 0) > 0) {
+        await vendorWalletService.offsetDuesFromEarnings();
+      }
       const res = await vendorWalletService.requestSettlement({
         amount: parseFloat(formData.amount),
         paymentMethod: formData.paymentMethod,
@@ -221,7 +227,7 @@ const SettlementRequest = () => {
 
       if (res.success) {
         toast.success('Settlement request submitted!');
-        navigate('/vendor/wallet');
+        navigate('/vendor/wallet', { replace: true });
       } else {
         toast.error(res.message || 'Failed to submit request');
       }
@@ -231,6 +237,8 @@ const SettlementRequest = () => {
       setSubmitting(false);
     }
   };
+
+  const netOwed = Math.max(0, Math.round(((wallet.dues || 0) - (wallet.earnings || 0)) * 100) / 100);
 
   if (loading) {
     return (
@@ -245,7 +253,6 @@ const SettlementRequest = () => {
       <Header
         title="Pay to Admin"
         showBack={true}
-        onBack={() => navigate('/vendor/wallet')}
       />
 
       <main className="px-4 py-6">
@@ -257,8 +264,13 @@ const SettlementRequest = () => {
             boxShadow: '0 8px 24px rgba(220, 38, 38, 0.3)'
           }}
         >
-          <p className="text-white/80 text-sm mb-1">Total Amount Due</p>
-          <p className="text-2xl font-bold text-white">₹{wallet.amountDue?.toLocaleString() || 0}</p>
+          <p className="text-white/80 text-sm mb-1">Amount to pay Zippto</p>
+          <p className="text-2xl font-bold text-white">₹{netOwed.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+          {(wallet.earnings || 0) > 0 && (
+            <p className="text-white/80 text-xs mt-1">
+              Cash collected ₹{(wallet.dues || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} − your earnings ₹{(wallet.earnings || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </p>
+          )}
         </div>
 
         {/* Settlement Form */}
@@ -276,10 +288,10 @@ const SettlementRequest = () => {
                 onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
                 className="w-full pl-10 pr-4 py-3 bg-gray-50 rounded-xl border-2 border-gray-100 focus:border-blue-400 focus:outline-none"
                 placeholder="Enter amount"
-                max={wallet.amountDue}
+                max={netOwed}
               />
             </div>
-            <p className="text-xs text-gray-500 mt-1">Max: ₹{wallet.amountDue?.toLocaleString()}</p>
+            <p className="text-xs text-gray-500 mt-1">Max: ₹{netOwed.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
           </div>
 
           {/* Payment Method */}

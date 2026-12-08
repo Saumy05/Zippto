@@ -68,7 +68,7 @@ const WithdrawalRequest = () => {
         getWithdrawalHistory()
       ]);
 
-      const availableEarnings = walletRes.earnings || walletRes.balance || 0;
+      const availableEarnings = walletRes.withdrawable ?? Math.max(0, (walletRes.earnings || 0) - (walletRes.dues || 0));
       setWallet({ available: availableEarnings });
       setHistory(historyRes || []);
 
@@ -188,7 +188,7 @@ const WithdrawalRequest = () => {
       });
       toast.success('Withdrawal request submitted successfully!');
       window.dispatchEvent(new Event('vendorWalletUpdated'));
-      navigate('/vendor/wallet');
+      navigate('/vendor/wallet', { replace: true });
     } catch (err) {
       toast.error(err.response?.data?.message || 'Submission failed. Please try again.');
     } finally {

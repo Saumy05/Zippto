@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiDollarSign, FiArrowUp, FiArrowDown, FiArrowRight, FiClock, FiCheckCircle, FiAlertCircle, FiSend, FiX } from 'react-icons/fi';
+import { FiArrowUpRight, FiArrowDownLeft, FiArrowRight, FiCheckCircle, FiAlertCircle, FiSend, FiX, FiPercent, FiGift, FiRepeat, FiDownload, FiShield } from 'react-icons/fi';
 import { vendorTheme as themeColors } from '../../../../theme';
 import Header from '../../components/layout/Header';
 import LogoLoader from '../../../../components/common/LogoLoader';
@@ -19,6 +19,35 @@ const currentVendorKey = () => {
   }
 };
 const readWalletCache = () => (walletCache && walletCache.vendorKey === currentVendorKey() ? walletCache : null);
+
+
+const inr = (n) => `₹${(Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// sign: +1 money in your favour, -1 money out / owed to Zippto
+const TONES = {
+  green: 'bg-emerald-50 text-emerald-600',
+  red: 'bg-rose-50 text-rose-600',
+  blue: 'bg-sky-50 text-sky-600',
+  amber: 'bg-amber-50 text-amber-600',
+  gray: 'bg-gray-100 text-gray-500'
+};
+// Earnings used to clear cash owed: nothing was paid in or out, so it carries no + / − sign
+const OFFSET_META = { label: 'Adjusted against earnings', hint: 'Your earnings were used to clear cash you owed Zippto', Icon: FiRepeat, tone: 'blue', sign: 0 };
+const TXN_META = {
+  cash_collected: { label: 'Cash collected', hint: 'Added to what you owe Zippto', Icon: FiArrowDownLeft, tone: 'red', sign: -1 },
+  earnings_credit: { label: 'Earnings', hint: 'Your share of the job', Icon: FiArrowUpRight, tone: 'green', sign: 1 },
+  settlement: { label: 'Paid to Zippto', hint: 'Reduces what you owe', Icon: FiSend, tone: 'blue', sign: -1 },
+  withdrawal: { label: 'Withdrawal', hint: 'Paid out to your bank', Icon: FiDownload, tone: 'blue', sign: -1 },
+  tds_deduction: { label: 'TDS deducted', Icon: FiPercent, tone: 'amber', sign: -1 },
+  commission: { label: 'Commission', Icon: FiPercent, tone: 'amber', sign: -1 },
+  platform_fee: { label: 'Platform charge', Icon: FiShield, tone: 'amber', sign: -1 },
+  incentive: { label: 'Incentive', Icon: FiGift, tone: 'green', sign: 1 },
+  bonus: { label: 'Bonus', Icon: FiGift, tone: 'green', sign: 1 },
+  referral_bonus: { label: 'Referral bonus', Icon: FiGift, tone: 'green', sign: 1 },
+  adjustment_credit: { label: 'Wallet credit', Icon: FiArrowUpRight, tone: 'green', sign: 1 },
+  adjustment_debit: { label: 'Wallet debit', Icon: FiArrowDownLeft, tone: 'red', sign: -1 },
+  penalty: { label: 'Penalty', Icon: FiAlertCircle, tone: 'red', sign: -1 }
+};
 
 const Wallet = () => {
   const navigate = useNavigate();
@@ -91,64 +120,7 @@ const Wallet = () => {
     return txn.type === filter;
   });
 
-  const handleOffsetDues = async () => {
-    try {
-      setLoading(true);
-      const res = await vendorWalletService.offsetDuesFromEarnings();
-      if (res.success) {
-        toast.success(res.message);
-        loadWalletData();
-      } else {
-        toast.error(res.message || 'Failed to offset dues');
-      }
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to offset dues from earnings');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getTransactionIcon = (type) => {
-    switch (type) {
-      case 'cash_collected':
-        return <FiArrowDown className="w-5 h-5 text-red-500" />;
-      case 'earnings_credit':
-        return <FiArrowUp className="w-5 h-5 text-green-500" />;
-      case 'settlement':
-        return <FiSend className="w-5 h-5 text-blue-500" />;
-      case 'withdrawal':
-        return <FiDollarSign className="w-5 h-5 text-purple-500" />;
-      case 'tds_deduction':
-        return <FiAlertCircle className="w-5 h-5 text-amber-500" />;
-      case 'commission':
-        return <FiDollarSign className="w-5 h-5 text-orange-500" />;
-      case 'platform_fee':
-        return <FiAlertCircle className="w-5 h-5 text-rose-500" />;
-      default:
-        return <FiDollarSign className="w-5 h-5 text-gray-500" />;
-    }
-  };
-
-  const getTransactionLabel = (type) => {
-    switch (type) {
-      case 'cash_collected':
-        return 'Cash Collected';
-      case 'earnings_credit':
-        return 'Earnings Credited';
-      case 'settlement':
-        return 'Settlement Paid';
-      case 'withdrawal':
-        return 'Withdrawal Payout';
-      case 'tds_deduction':
-        return 'TDS Deduction';
-      case 'commission':
-        return 'Commission';
-      case 'platform_fee':
-        return 'Platform Charge';
-      default:
-        return type;
-    }
-  };
+  const getMeta = (txn) => (txn.metadata?.type === 'earnings_offset' ? OFFSET_META : TXN_META[txn.type]) || { label: String(txn.type || 'Transaction').replace(/_/g, ' '), Icon: FiRepeat, tone: 'gray', sign: txn.metadata?.direction === 'credit' ? 1 : -1 };
 
   const formatDate = (dateStr) => {
     const date = new Date(dateStr);
@@ -163,258 +135,177 @@ const Wallet = () => {
     return <LogoLoader />;
   }
 
+  const earnings = Number(wallet.earnings) || 0;
+  const dues = Number(wallet.dues) || 0;
+  const netOwed = Math.round((dues - earnings) * 100) / 100; // > 0: you owe Zippto, < 0: Zippto owes you
+  const withdrawable = Math.max(0, earnings - dues);
+  const cashLimit = wallet.cashLimit || 10000;
+  const limitUsed = Math.max(0, netOwed) / cashLimit;
+
   return (
     <div className="min-h-screen pb-24" style={{ background: themeColors.backgroundGradient }}>
       <Header title="Wallet & Ledger" />
 
-      <main className="px-4 py-4">
-        {/* Earnings Card (Green): balance on the left, withdraw on the right */}
-        <div className="rounded-2xl p-4 shadow-lg relative overflow-hidden mb-3 bg-gradient-to-br from-green-600 to-green-800 text-white">
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-white/80 text-xs font-medium mb-0.5">Available Earnings</p>
-              <p className="text-2xl font-extrabold tracking-tight truncate">₹{wallet.earnings?.toLocaleString() || 0}</p>
-            </div>
-            <button
-              onClick={() => navigate('/vendor/wallet/withdraw')}
-              className="shrink-0 bg-white text-green-700 px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-green-50 active:scale-95 transition-all shadow-sm flex items-center gap-1.5"
-            >
-              Withdraw
-              <FiArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
+      <main className="px-4 py-4 space-y-4">
+        {/* Where you stand: one number, then how it is made up */}
+        <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+          <p className="text-xs font-medium text-gray-500">
+            {netOwed > 0 ? 'You need to pay Zippto' : netOwed < 0 ? 'Zippto owes you' : 'You are all settled'}
+          </p>
+          <p className={`mt-0.5 text-3xl font-bold tracking-tight tabular-nums ${netOwed > 0 ? 'text-rose-600' : netOwed < 0 ? 'text-emerald-600' : 'text-gray-900'}`}>
+            {inr(Math.abs(netOwed))}
+          </p>
 
-        {/* Dues: a quiet row when nothing is due, a red action card only when it matters */}
-        {wallet.dues > 0 ? (
-          <div className="rounded-2xl p-4 shadow-lg relative overflow-hidden mb-4 bg-gradient-to-br from-red-600 to-red-800 text-white">
-            <div className="flex items-center justify-between gap-3 mb-3">
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 mb-0.5">
-                  <p className="text-white/80 text-xs font-medium">Amount Due to Admin</p>
-                  <FiAlertCircle className="w-3.5 h-3.5 text-red-200 animate-pulse" />
-                </div>
-                <p className="text-xl font-extrabold tracking-tight truncate">₹{wallet.dues?.toLocaleString() || 0}</p>
+          {/* One plain sentence; the breakdown only appears when both sides exist and the number is a difference */}
+          {dues > 0 && earnings > 0 ? (
+            <dl className="mt-4 divide-y divide-gray-100 border-t border-gray-100 text-sm">
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-gray-500">Cash you collected from customers</dt>
+                <dd className="font-semibold text-gray-900 tabular-nums">{inr(dues)}</dd>
               </div>
-              <div className="bg-white/20 p-2 rounded-lg backdrop-blur-sm shrink-0">
-                <FiArrowDown className="w-5 h-5 text-white" />
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-gray-500">Minus your earnings from jobs</dt>
+                <dd className="font-semibold text-gray-900 tabular-nums">− {inr(earnings)}</dd>
               </div>
-            </div>
-            <div className="space-y-2">
-              {wallet.earnings > 0 && (
-                <button
-                  onClick={handleOffsetDues}
-                  className="w-full bg-amber-400 text-slate-900 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider hover:bg-amber-300 active:scale-95 transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <span>⚡ Settle ₹{Math.min(wallet.dues, wallet.earnings).toLocaleString()} from Earnings</span>
-                </button>
-              )}
+            </dl>
+          ) : (
+            <p className="mt-2 text-xs text-gray-500">
+              {netOwed > 0
+                ? 'Cash you collected from customers that is yet to be handed over to Zippto.'
+                : withdrawable > 0
+                  ? 'Your earnings from completed jobs. You can withdraw this to your bank.'
+                  : ''}
+            </p>
+          )}
+
+          <div className="mt-3 space-y-2">
+            {netOwed > 0 && (
               <button
                 onClick={() => navigate('/vendor/wallet/settle')}
-                className="w-full bg-white text-red-700 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-red-50 active:scale-95 transition-all shadow-sm cursor-pointer"
+                className="w-full rounded-xl bg-gray-900 py-3 text-sm font-semibold text-white active:scale-[0.99] transition-transform"
               >
-                Pay via UPI / Card / Bank
+                Pay {inr(netOwed)} via UPI / Card / Bank
               </button>
-            </div>
+            )}
+            {withdrawable > 0 && (
+              <button
+                onClick={() => navigate('/vendor/wallet/withdraw')}
+                className="w-full rounded-xl bg-gray-900 py-3 text-sm font-semibold text-white active:scale-[0.99] transition-transform"
+              >
+                Withdraw {inr(withdrawable)}
+              </button>
+            )}
+            {netOwed <= 0 && withdrawable <= 0 && (
+              <p className="flex items-center gap-2 text-sm text-gray-500"><FiCheckCircle className="text-emerald-600" /> Nothing pending right now</p>
+            )}
           </div>
-        ) : (
-          <div className="flex items-center justify-between gap-3 bg-white rounded-2xl px-4 py-3 mb-4 shadow-sm border border-emerald-100">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center shrink-0">
-                <FiCheckCircle className="w-4 h-4 text-emerald-600" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-gray-800 leading-tight">No dues pending</p>
-                <p className="text-[11px] text-gray-500">You don't owe the platform anything</p>
-              </div>
-            </div>
-            <span className="text-sm font-bold text-emerald-600 shrink-0">₹0</span>
-          </div>
-        )}
+        </section>
 
-        {/* Summary Cards */}
-        <div className="grid grid-cols-2 gap-3 mb-4">
-          {/* Cash Collected */}
-          <div className="bg-white rounded-2xl p-3.5 shadow-sm border border-red-100">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="p-1.5 rounded-lg bg-red-50">
-                <FiArrowDown className="w-4 h-4 text-red-500" />
-              </div>
-              <p className="text-xs text-gray-600 font-semibold">Cash Collected</p>
-            </div>
-            <p className="text-lg font-bold text-red-600">
-              ₹{wallet.totalCashCollected?.toLocaleString() || 0}
-            </p>
-          </div>
-
-          {/* Total Settled */}
-          <div className="bg-white rounded-2xl p-3.5 shadow-sm border border-green-100">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="p-1.5 rounded-lg bg-green-50">
-                <FiArrowUp className="w-4 h-4 text-green-500" />
-              </div>
-              <p className="text-xs text-gray-600 font-semibold">Total Settled</p>
-            </div>
-            <p className="text-lg font-bold text-green-600">
-              ₹{wallet.totalSettled?.toLocaleString() || 0}
-            </p>
-          </div>
-        </div>
-
-        {/* Blocked Status Notice */}
         {wallet.isBlocked && (
-          <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-4">
+          <section className="rounded-2xl border border-rose-200 bg-rose-50 p-4">
             <div className="flex items-start gap-3">
-              <FiX className="w-5 h-5 text-red-600 mt-0.5" />
+              <FiX className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
               <div>
-                <p className="font-bold text-red-800">Account Blocked</p>
-                <p className="text-sm text-red-600 mb-2">
-                  {wallet.blockReason || 'Your account is blocked due to excessive dues.'}
-                </p>
-                <button
-                  onClick={() => navigate('/vendor/wallet/settle')}
-                  className="text-xs font-bold uppercase tracking-wider text-white bg-red-600 px-3 py-1.5 rounded-lg shadow-sm active:scale-95 transition-all"
-                >
-                  Pay Now to Unblock
+                <p className="text-sm font-semibold text-rose-800">Account blocked</p>
+                <p className="mt-0.5 text-sm text-rose-700">{wallet.blockReason || 'Your account is blocked because of pending dues.'}</p>
+                <button onClick={() => navigate('/vendor/wallet/settle')} className="mt-2 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white">
+                  Pay now to unblock
                 </button>
               </div>
             </div>
-          </div>
+          </section>
         )}
 
-        {/* Cash Limit Indicator */}
-        <div className="bg-white rounded-2xl p-3.5 shadow-sm mb-4 border border-blue-50">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-semibold text-gray-700">Cash Collection Limit</p>
-            <p className="text-xs font-medium text-gray-500">
-              ₹{(wallet.dues || 0).toLocaleString()} / ₹{(wallet.cashLimit || 10000).toLocaleString()}
-            </p>
+        {/* Lifetime totals */}
+        <section className="grid grid-cols-3 gap-2">
+          {[
+            ['Cash collected', wallet.totalCashCollected],
+            ['Cleared so far', wallet.totalSettled],
+            ['Withdrawn', wallet.totalWithdrawn]
+          ].map(([label, value]) => (
+            <div key={label} className="rounded-xl border border-gray-100 bg-white p-3 shadow-sm">
+              <p className="text-[11px] text-gray-500">{label}</p>
+              <p className="mt-0.5 text-sm font-semibold text-gray-900 tabular-nums">{inr(value)}</p>
+            </div>
+          ))}
+        </section>
+
+        {/* Cash limit: measured on what you owe after earnings, which is what the account block uses */}
+        <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+          <div className="flex items-center justify-between text-sm">
+            <p className="font-medium text-gray-800">Cash holding limit</p>
+            <p className="text-xs text-gray-500 tabular-nums">{inr(Math.max(0, netOwed))} of {inr(cashLimit)}</p>
           </div>
-          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
             <div
-              className={`h-full transition-all duration-500 ${(wallet.dues / (wallet.cashLimit || 10000)) > 0.8 ? 'bg-red-500' : 'bg-blue-500'
-                }`}
-              style={{ width: `${Math.min(100, (wallet.dues / (wallet.cashLimit || 10000)) * 100)}%` }}
+              className={`h-full rounded-full transition-all duration-500 ${limitUsed > 0.8 ? 'bg-rose-500' : 'bg-gray-800'}`}
+              style={{ width: `${Math.min(100, limitUsed * 100)}%` }}
             />
           </div>
-          <p className="text-[10px] text-gray-400 mt-1.5">
-            Account is auto-blocked above ₹{(wallet.cashLimit || 10000).toLocaleString()} in dues.
-          </p>
-        </div>
+          <p className="mt-2 text-xs text-gray-400">Your account is paused if what you owe Zippto goes above {inr(cashLimit)}.</p>
+        </section>
 
-
-
-        {/* Filter Buttons */}
-        <div className="flex gap-2 mb-3 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
-          {[
-            { id: 'all', label: 'All' },
-            { id: 'cash_collected', label: 'Cash Collected' },
-            { id: 'settlement', label: 'Settlements' },
-            { id: 'withdrawal', label: 'Withdrawals' },
-            { id: 'tds_deduction', label: 'TDS' },
-            { id: 'platform_fee', label: 'Platform Fees' },
-          ].map((filterOption) => (
-            <button
-              key={filterOption.id}
-              onClick={() => setFilter(filterOption.id)}
-              className={`px-3.5 py-1.5 rounded-full font-semibold text-xs whitespace-nowrap transition-all ${filter === filterOption.id
-                ? 'text-white'
-                : 'bg-white text-gray-700'
-                }`}
-              style={
-                filter === filterOption.id
-                  ? {
-                    background: themeColors.button,
-                    boxShadow: `0 2px 8px ${themeColors.button}40`,
-                  }
-                  : {
-                    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
-                  }
-              }
-            >
-              {filterOption.label}
+        {/* Ledger */}
+        <section>
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-gray-900">Transactions</h3>
+            <button onClick={() => navigate('/vendor/wallet/settlements')} className="flex items-center gap-1 text-xs font-medium text-gray-500">
+              Settlement history <FiArrowRight className="h-3.5 w-3.5" />
             </button>
-          ))}
-        </div>
+          </div>
 
-        {/* Transactions/Ledger */}
-        <div>
-          <h3 className="font-bold text-gray-800 mb-3 text-sm">Transaction History</h3>
+          <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-hide">
+            {[
+              { id: 'all', label: 'All' },
+              { id: 'cash_collected', label: 'Cash' },
+              { id: 'earnings_credit', label: 'Earnings' },
+              { id: 'settlement', label: 'Settlements' },
+              { id: 'withdrawal', label: 'Withdrawals' },
+              { id: 'tds_deduction', label: 'TDS' },
+              { id: 'platform_fee', label: 'Fees' }
+            ].map((f) => (
+              <button
+                key={f.id}
+                onClick={() => setFilter(f.id)}
+                className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${filter === f.id ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 bg-white text-gray-600'}`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
           {filteredTransactions.length === 0 ? (
-            <div className="bg-white rounded-xl p-8 text-center shadow-md">
-              <FiDollarSign className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-              <p className="text-gray-600 font-semibold mb-2">No transactions yet</p>
-              <p className="text-sm text-gray-500">Your ledger will appear here</p>
+            <div className="rounded-2xl border border-gray-100 bg-white p-8 text-center shadow-sm">
+              <p className="text-sm font-medium text-gray-700">No transactions yet</p>
+              <p className="mt-1 text-xs text-gray-500">Earnings and payments will show up here</p>
             </div>
           ) : (
-            <div className="space-y-2">
-              {filteredTransactions.map((txn) => (
-                <div
-                  key={txn._id}
-                  className="bg-white rounded-xl p-3 shadow-sm border border-gray-100 border-l-4"
-                  style={{
-                    borderLeftColor:
-                      txn.type === 'cash_collected' ? '#DC2626' :
-                        txn.type === 'settlement' ? '#10B981' :
-                          txn.type === 'withdrawal' ? '#8B5CF6' :
-                            txn.type === 'tds_deduction' ? '#F59E0B' :
-                              txn.type === 'platform_fee' ? '#E11D48' : '#F97316'
-                  }}
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                      style={{
-                        background:
-                          txn.type === 'cash_collected' ? '#FEE2E2' :
-                            txn.type === 'settlement' ? '#D1FAE5' :
-                              txn.type === 'withdrawal' ? '#EDE9FE' :
-                                txn.type === 'tds_deduction' ? '#FEF3C7' :
-                                  txn.type === 'platform_fee' ? '#FFF1F2' : '#FFEDD5'
-                      }}
-                    >
-                      {getTransactionIcon(txn.type)}
+            <ul className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+              {filteredTransactions.map((txn) => {
+                const m = getMeta(txn);
+                const Icon = m.Icon;
+                return (
+                  <li key={txn._id} className="flex items-center gap-3 px-3.5 py-3">
+                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${TONES[m.tone]}`}>
+                      <Icon className="h-4 w-4" />
                     </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2 mb-0.5">
-                        <p className="font-bold text-gray-900 text-sm">
-                          {getTransactionLabel(txn.type)}
-                        </p>
-                        <p className={`text-sm font-bold shrink-0 ${['cash_collected', 'tds_deduction', 'withdrawal', 'platform_fee'].includes(txn.type)
-                          ? 'text-red-600'
-                          : 'text-green-600'
-                          }`}>
-                          {['cash_collected', 'tds_deduction', 'withdrawal', 'platform_fee'].includes(txn.type) ? '-' : '+'}₹{Math.abs(txn.amount).toLocaleString()}
-                        </p>
-                      </div>
-
-                      <p className="text-xs text-gray-600 truncate mb-0.5">{txn.description}</p>
-
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-gray-400">{formatDate(txn.createdAt)}</span>
-                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${txn.status === 'completed' ? 'bg-green-100 text-green-700' :
-                          txn.status === 'pending' ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-600'
-                          }`}>
-                          {txn.status}
-                        </span>
-                      </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-gray-900">{m.label}</p>
+                      <p className="truncate text-xs text-gray-500">{m.hint || txn.description}</p>
+                      <p className="mt-0.5 text-[11px] text-gray-400">
+                        {formatDate(txn.createdAt)}
+                        {txn.status && txn.status !== 'completed' && <span className="ml-1.5 capitalize text-amber-600">· {txn.status}</span>}
+                      </p>
                     </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+                    <p className={`shrink-0 text-sm font-semibold tabular-nums ${m.sign > 0 ? 'text-emerald-600' : m.sign < 0 ? 'text-gray-900' : 'text-gray-500'}`}>
+                      {m.sign > 0 ? '+' : m.sign < 0 ? '−' : ''}{inr(Math.abs(txn.amount))}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
           )}
-        </div>
-
-        {/* View Settlements Link */}
-        <button
-          onClick={() => navigate('/vendor/wallet/settlements')}
-          className="w-full mt-4 py-3 rounded-xl font-semibold text-sm text-gray-700 bg-white border border-gray-200 flex items-center justify-center gap-2 transition-all active:scale-95"
-        >
-          View Settlement History
-          <FiArrowRight className="w-4 h-4" />
-        </button>
+        </section>
       </main>
 
     </div>

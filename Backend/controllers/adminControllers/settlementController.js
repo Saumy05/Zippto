@@ -624,10 +624,12 @@ module.exports = {
       const vendor = await Vendor.findById(withdrawal.vendorId);
       if (!vendor) return res.status(404).json({ success: false, message: 'Vendor not found' });
 
-      if (vendor.wallet.earnings < withdrawal.amount) {
+      // Earnings only count after the cash the vendor is holding for Zippto (dues) is taken out
+      const withdrawable = Math.max(0, (vendor.wallet.earnings || 0) - (vendor.wallet.dues || 0));
+      if (withdrawable < withdrawal.amount) {
         return res.status(400).json({
           success: false,
-          message: `Insufficient earnings. Available: ₹${vendor.wallet.earnings}`
+          message: `Insufficient withdrawable balance. Available: ₹${withdrawable} (earnings ₹${vendor.wallet.earnings || 0} minus dues ₹${vendor.wallet.dues || 0})`
         });
       }
 
