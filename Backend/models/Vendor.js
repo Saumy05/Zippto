@@ -126,6 +126,21 @@ const vendorSchema = new mongoose.Schema({
       default: null
     }
   },
+  // Saved business addresses (shops / branches). The one marked isPrimary is copied into `address` + `geoLocation`,
+  // which is what booking matching and the admin city filter read.
+  addresses: [{
+    label: { type: String, enum: ['Shop', 'Home', 'Office', 'Other'], default: 'Shop' },
+    fullAddress: String,
+    addressLine1: String,
+    addressLine2: String,
+    city: String,
+    state: String,
+    pincode: String,
+    landmark: String,
+    lat: Number,
+    lng: Number,
+    isPrimary: { type: Boolean, default: false }
+  }],
   wallet: {
     dues: {
       type: Number,
