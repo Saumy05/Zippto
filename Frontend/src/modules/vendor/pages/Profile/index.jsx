@@ -146,7 +146,7 @@ const Profile = () => {
     return (
       <div className="flex items-center justify-center min-h-screen" style={{ background: themeColors.backgroundGradient }}>
         <div className="text-center p-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-2">Error loading profile</h2>
+          <h2 className="text-lg font-bold text-gray-800 mb-2">Error loading profile</h2>
           <p className="text-gray-600 mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
@@ -230,7 +230,7 @@ const Profile = () => {
 
               {/* Name and Info */}
               <div className="flex-1 min-w-0 flex flex-col">
-                <h2 className="text-lg font-bold text-white mb-0.5 break-words" style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>{profile.name}</h2>
+                <h2 className="text-base font-bold text-white mb-0.5 break-words" style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>{profile.name}</h2>
                 <p className="text-white text-xs opacity-95 mb-2 font-medium break-words" style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>{profile.businessName}</p>
 
                 {/* Phone and Email */}

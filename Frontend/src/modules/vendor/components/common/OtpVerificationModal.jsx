@@ -65,7 +65,7 @@ const OtpVerificationModal = ({ isOpen, onClose, onVerify, loading }) => {
             <div className="w-12 h-12 bg-white/10 backdrop-blur-xl rounded-xl border border-white/20 flex items-center justify-center shadow-lg mb-2">
               <FiShield className="w-6 h-6 text-white" />
             </div>
-            <h2 className="text-white text-lg font-black tracking-tight">Payment Verification</h2>
+            <h2 className="text-white text-base font-black tracking-tight">Payment Verification</h2>
           </div>
 
           {/* Body */}
@@ -84,7 +84,7 @@ const OtpVerificationModal = ({ isOpen, onClose, onVerify, loading }) => {
                 onChange={handleChange}
                 disabled={loading}
                 placeholder="0000"
-                className="w-full text-center bg-gray-50 border border-gray-200 rounded-2xl py-4 text-4xl font-black tracking-[0.5em] text-gray-900 outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all placeholder:text-gray-200"
+                className="w-full text-center bg-gray-50 border border-gray-200 rounded-2xl py-4 text-3xl font-black tracking-[0.5em] text-gray-900 outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all placeholder:text-gray-200"
               />
             </div>
 

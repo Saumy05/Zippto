@@ -185,7 +185,7 @@ const BookingAlertCard = ({ booking, onAccept, onReject, maxSearchTimeMins = 1 }
 
             {/* Center Digits */}
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className={`text-xl font-black font-mono tracking-tight leading-none ${
+              <span className={`text-lg font-black font-mono tracking-tight leading-none ${
                 timeLeft <= 10 ? 'text-red-400 animate-pulse' : timeLeft <= 30 ? 'text-amber-300' : 'text-white'
               }`}>
                 {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}

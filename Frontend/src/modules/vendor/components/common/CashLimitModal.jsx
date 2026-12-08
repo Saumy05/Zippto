@@ -62,7 +62,7 @@ const CashLimitModal = () => {
           <FiAlertTriangle className="w-8 h-8 text-red-600" />
         </div>
 
-        <h2 className="text-xl font-bold text-gray-900 mb-2">Service Suspended</h2>
+        <h2 className="text-lg font-bold text-gray-900 mb-2">Service Suspended</h2>
 
         <p className="text-gray-600 mb-6 text-sm">
           You have reached your cash collection limit. Please settle your dues with the admin to resume receiving new bookings.

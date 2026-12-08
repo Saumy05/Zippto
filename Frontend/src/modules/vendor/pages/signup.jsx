@@ -436,7 +436,7 @@ const VendorSignup = () => {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-2xl text-center mb-8 relative z-10 animate-fade-in">
         <Logo className="h-16 w-auto mx-auto transform hover:scale-110 transition-transform duration-500" />
-        <h2 className="mt-4 text-3xl font-extrabold text-gray-900 tracking-tight">
+        <h2 className="mt-4 text-2xl font-extrabold text-gray-900 tracking-tight">
           {step === 'details' ? 'Vendor Registration' : 'Verify Identity'}
         </h2>
         <p className="mt-2 text-sm text-gray-600 animate-stagger-1 animate-fade-in">
@@ -453,7 +453,7 @@ const VendorSignup = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* Basic Details */}
                 <div className="space-y-4 animate-stagger-1 animate-fade-in">
-                  <h3 className="text-lg font-bold text-gray-900 border-b pb-2">Business Profile</h3>
+                  <h3 className="text-base font-bold text-gray-900 border-b pb-2">Business Profile</h3>
 
                   <div className="animate-fade-in" style={{ animationDelay: '0.1s' }}>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
@@ -555,7 +555,7 @@ const VendorSignup = () => {
                 {/* Services Section - Required */}
                 <div className="md:col-span-2 border-2 border-dashed border-gray-200 rounded-2xl p-5 space-y-3 bg-gray-50/40 animate-fade-in" style={{ animationDelay: '0.5s' }}>
                   <div className="flex items-center gap-3">
-                    <h3 className="text-base font-bold text-gray-900">Services You Offer</h3>
+                    <h3 className="text-sm font-bold text-gray-900">Services You Offer</h3>
                     <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-red-100 text-red-700 rounded-full border border-red-200">Required</span>
                     <p className="text-xs text-gray-400 ml-auto hidden sm:block">You'll receive booking alerts only for these</p>
                   </div>
@@ -588,7 +588,7 @@ const VendorSignup = () => {
                 {/* Work Experience Section - Optional */}
                 <div className="md:col-span-2 border-2 border-dashed border-gray-200 rounded-2xl p-5 space-y-4 bg-gray-50/40 animate-fade-in" style={{ animationDelay: '0.6s' }}>
                   <div className="flex items-center gap-3">
-                    <h3 className="text-base font-bold text-gray-900">Work Experience</h3>
+                    <h3 className="text-sm font-bold text-gray-900">Work Experience</h3>
                     <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700 rounded-full border border-amber-200">Optional</span>
                     <p className="text-xs text-gray-400 ml-auto hidden sm:block">No ITI / certificate? You can still register - describe your skills below</p>
                   </div>
@@ -671,7 +671,7 @@ const VendorSignup = () => {
 
                 {/* Documents Section */}
                 <div className="space-y-4 animate-stagger-2 animate-fade-in">
-                  <h3 className="text-lg font-bold text-gray-900 border-b pb-2">Verification Docs</h3>
+                  <h3 className="text-base font-bold text-gray-900 border-b pb-2">Verification Docs</h3>
 
                   <div className="grid grid-cols-2 gap-4">
                     {/* Aadhar Upload */}
@@ -778,7 +778,7 @@ const VendorSignup = () => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="group relative w-full flex justify-center py-4 px-4 border border-transparent text-base font-bold rounded-xl text-white transition-all transform hover:-translate-y-1 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
+                  className="group relative w-full flex justify-center py-4 px-4 border border-transparent text-sm font-bold rounded-xl text-white transition-all transform hover:-translate-y-1 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
                   style={{
                     backgroundColor: brandColor,
                     boxShadow: `0 10px 15px -3px ${brandColor}4D`
@@ -806,7 +806,7 @@ const VendorSignup = () => {
               </button>
 
               <div className="text-center animate-fade-in">
-                <h3 className="text-xl font-bold text-gray-900">One Last Step</h3>
+                <h3 className="text-lg font-bold text-gray-900">One Last Step</h3>
                 <p className="text-sm text-gray-500">Enter the 6-digit code sent to your phone</p>
               </div>
 
@@ -822,7 +822,7 @@ const VendorSignup = () => {
                       value={digit}
                       onChange={(e) => handleOtpChange(index, e.target.value)}
                       onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                      className="w-full h-14 text-center text-xl font-bold border border-gray-300 rounded-xl focus:ring-2 focus:ring-offset-2 outline-none transition-all duration-300 hover:border-gray-400"
+                      className="w-full h-14 text-center text-lg font-bold border border-gray-300 rounded-xl focus:ring-2 focus:ring-offset-2 outline-none transition-all duration-300 hover:border-gray-400"
                       style={{ '--tw-ring-color': brandColor, backgroundColor: digit ? `${brandColor}05` : 'white' }}
                     />
                   ))}

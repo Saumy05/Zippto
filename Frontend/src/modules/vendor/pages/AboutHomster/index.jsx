@@ -72,7 +72,7 @@ const AboutZippto = () => {
           >
             <FiArrowLeft className="w-5 h-5 text-gray-700" />
           </button>
-          <span className="text-xl font-bold text-[#0B132B]">About Zippto</span>
+          <span className="text-lg font-bold text-[#0B132B]">About Zippto</span>
         </div>
       </header>
 
@@ -91,7 +91,7 @@ const AboutZippto = () => {
             </div>
           </div>
 
-          <h1 className="text-3xl font-extrabold text-gray-900 mb-2">
+          <h1 className="text-2xl font-extrabold text-gray-900 mb-2">
             Welcome to <span className="text-[#0B132B]">Zippto Pro</span>
           </h1>
           <p className="text-gray-500 max-w-xs mx-auto leading-relaxed">
@@ -102,7 +102,7 @@ const AboutZippto = () => {
         <motion.div variants={itemVariants} className="flex justify-between bg-white rounded-2xl p-6 shadow-sm border border-gray-100 divide-x divide-gray-100">
           {stats.map((stat, idx) => (
             <div key={idx} className="flex-1 text-center px-2">
-              <div className="text-xl font-bold text-[#0B132B]">
+              <div className="text-lg font-bold text-[#0B132B]">
                 {stat.number}
               </div>
               <div className="text-[10px] uppercase tracking-wider text-gray-400 font-medium mt-1">
@@ -117,7 +117,7 @@ const AboutZippto = () => {
             <div className="absolute top-0 right-0 p-4 opacity-10 text-teal-700">
               <FiGlobe className="w-24 h-24" />
             </div>
-            <h3 className="text-lg font-bold text-teal-800 mb-3">Our Mission</h3>
+            <h3 className="text-base font-bold text-teal-800 mb-3">Our Mission</h3>
             <p className="text-sm text-slate-600 leading-relaxed relative z-10 font-medium">
               Zippto is dedicated to empowering home service experts and agencies with transparent technology, live tracking, and steady customer bookings.
             </p>
@@ -125,7 +125,7 @@ const AboutZippto = () => {
         </motion.div>
 
         <motion.div variants={itemVariants}>
-          <h3 className="text-lg font-bold text-gray-800 mb-4 px-1">Why Choose Zippto?</h3>
+          <h3 className="text-base font-bold text-gray-800 mb-4 px-1">Why Choose Zippto?</h3>
           <div className="grid grid-cols-2 gap-3">
             {features.map((feature, index) => (
               <div

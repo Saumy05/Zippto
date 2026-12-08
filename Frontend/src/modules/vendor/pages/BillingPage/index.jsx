@@ -739,7 +739,7 @@ const BillingPage = () => {
                 onClick={() => !selected && toggleService(item)}
                 className={`p-4 rounded-xl border shadow-sm flex justify-between items-center cursor-pointer transition-all active:scale-[0.98] ${selected ? 'bg-blue-50/50 border-blue-200 ring-1 ring-blue-100' : 'bg-white border-gray-100 hover:border-gray-200'}`}>
                 <div className="flex-1">
-                  <h4 className={`font-bold text-base mb-1 ${selected ? 'text-blue-900' : 'text-gray-900'}`}>{item.name}</h4>
+                  <h4 className={`font-bold text-sm mb-1 ${selected ? 'text-blue-900' : 'text-gray-900'}`}>{item.name}</h4>
                   <div className="flex items-center gap-2">
                     <span className={`text-sm font-bold ${selected ? 'text-blue-700' : 'text-gray-900'}`}>₹{item.price}</span>
                     {item.categoryId?.title && <span className="text-[10px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 font-medium">{item.categoryId.title}</span>}
@@ -760,7 +760,7 @@ const BillingPage = () => {
                           }
                         }}
                         className="w-8 h-8 flex items-center justify-center bg-white rounded-md text-blue-600 shadow-sm border border-blue-100 hover:bg-blue-50 active:scale-95 transition-all">
-                        <span className="font-bold text-lg leading-none mb-0.5">-</span>
+                        <span className="font-bold text-base leading-none mb-0.5">-</span>
                       </button>
                       <span className="font-bold text-sm min-w-[20px] text-center text-blue-900">
                         {selectedServices.find(s => s.catalogId === item._id).quantity}
@@ -831,7 +831,7 @@ const BillingPage = () => {
                 onClick={() => togglePart(item)}
                 className={`p-4 rounded-xl border shadow-sm flex justify-between items-center cursor-pointer transition-all active:scale-[0.98] ${selected ? 'bg-orange-50/50 border-orange-200 ring-1 ring-orange-100' : 'bg-white border-gray-100 hover:border-gray-200'}`}>
                 <div className="flex-1">
-                  <h4 className={`font-bold text-base mb-1 ${selected ? 'text-orange-900' : 'text-gray-900'}`}>{item.name}</h4>
+                  <h4 className={`font-bold text-sm mb-1 ${selected ? 'text-orange-900' : 'text-gray-900'}`}>{item.name}</h4>
                   <div className="flex items-center gap-2">
                     <span className={`text-sm font-bold ${selected ? 'text-orange-700' : 'text-gray-900'}`}>₹{item.price}</span>
                     {item.categoryId?.title && <span className="text-[10px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 font-medium">{item.categoryId.title}</span>}
@@ -870,7 +870,7 @@ const BillingPage = () => {
             <FiArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h1 className="text-lg font-bold text-gray-800">Generate Bill</h1>
+            <h1 className="text-base font-bold text-gray-800">Generate Bill</h1>
             <p className="text-xs text-gray-500">Booking #{booking.bookingNumber}</p>
           </div>
         </div>
@@ -968,7 +968,7 @@ const BillingPage = () => {
           <div className="animate-in fade-in slide-in-from-right-4">
             <div className="flex justify-between items-center mb-6">
               <div>
-                <h3 className="font-bold text-lg text-gray-800">Add Extra Items</h3>
+                <h3 className="font-bold text-base text-gray-800">Add Extra Items</h3>
                 <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Parts & Materials</p>
               </div>
               <button onClick={addCustomItem} className="bg-blue-600 text-white px-4 py-2 rounded-lg font-bold text-xs shadow-sm flex items-center gap-1.5 hover:bg-blue-700 active:scale-95 transition-all">
@@ -1044,7 +1044,7 @@ const BillingPage = () => {
                         </div>
                         <div className="text-right">
                           <span className="text-[9px] text-gray-400 font-bold uppercase tracking-tighter">Subtotal: </span>
-                          <span className="text-base font-black text-gray-900">₹{item.total.toFixed(2)}</span>
+                          <span className="text-sm font-black text-gray-900">₹{item.total.toFixed(2)}</span>
                         </div>
                       </div>
                     </div>
@@ -1069,7 +1069,7 @@ const BillingPage = () => {
               <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-4">
                 <FiPackage className="w-8 h-8" />
               </div>
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Transport Charges</h3>
+              <h3 className="text-lg font-bold text-gray-800 mb-2">Transport Charges</h3>
               <p className="text-sm text-gray-500 mb-6">Enter any additional transportation or travel costs for this service.</p>
 
               <div className="w-full max-w-xs relative text-left">
@@ -1081,7 +1081,7 @@ const BillingPage = () => {
                     placeholder="0"
                     value={transportCharges || ''}
                     onChange={e => setTransportCharges(Number(e.target.value))}
-                    className="w-full bg-gray-50 border border-gray-100 rounded-xl pl-8 pr-4 py-4 text-xl font-black outline-none focus:ring-2 focus:ring-blue-500/20 text-gray-900"
+                    className="w-full bg-gray-50 border border-gray-100 rounded-xl pl-8 pr-4 py-4 text-lg font-black outline-none focus:ring-2 focus:ring-blue-500/20 text-gray-900"
                   />
                 </div>
               </div>
@@ -1094,7 +1094,7 @@ const BillingPage = () => {
             <div className="bg-white rounded-3xl overflow-hidden shadow-xl border border-gray-100 mb-6">
               <div className="bg-gray-900 px-6 py-6 text-white text-center">
                 <p className="text-gray-400 text-xs font-medium uppercase tracking-widest mb-1">TOTAL INVOICE AMOUNT</p>
-                <h2 className="text-4xl font-black">₹{calculations.finalBillAmount.toFixed(2)}</h2>
+                <h2 className="text-3xl font-black">₹{calculations.finalBillAmount.toFixed(2)}</h2>
               </div>
               <div className="p-6 space-y-6">
                 <div>
@@ -1237,7 +1237,7 @@ const BillingPage = () => {
                   </div>
                   <div className="flex justify-between items-center pt-2 border-t border-emerald-200/50">
                     <span className="text-emerald-800 font-bold text-xs uppercase tracking-wider">Total Net Earnings</span>
-                    <span className="text-emerald-700 font-black text-xl">₹{calculations.totalVendorEarnings.toFixed(2)}</span>
+                    <span className="text-emerald-700 font-black text-lg">₹{calculations.totalVendorEarnings.toFixed(2)}</span>
                   </div>
                 </div>
               ) : (

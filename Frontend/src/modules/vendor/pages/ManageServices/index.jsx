@@ -286,7 +286,7 @@ const ManageServices = () => {
               <FiSliders className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-gray-900 leading-tight">Services & Service Distance</h2>
+              <h2 className="text-sm font-bold text-gray-900 leading-tight">Services & Service Distance</h2>
               <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                 Set your maximum travel distance and select the specific categories and sub-services you perform.
               </p>
@@ -533,7 +533,7 @@ const ManageServices = () => {
                                 }`}
                               >
                                 <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                                  <span className="text-base shrink-0">{sub.icon}</span>
+                                  <span className="text-sm shrink-0">{sub.icon}</span>
                                   <span className="text-xs font-bold text-gray-800 truncate">{sub.name}</span>
                                 </div>
 

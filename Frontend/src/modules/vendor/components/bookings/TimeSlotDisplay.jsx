@@ -15,7 +15,7 @@ const TimeSlotDisplay = ({ timeSlot, showIcon = true, size = 'md' }) => {
   const sizeClasses = {
     sm: 'text-xs',
     md: 'text-sm',
-    lg: 'text-base',
+    lg: 'text-sm',
   };
 
   const formatDate = (dateString) => {

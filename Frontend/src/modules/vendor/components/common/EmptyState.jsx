@@ -29,7 +29,7 @@ const EmptyState = ({
       >
         <IconComponent className="w-10 h-10" style={{ color: displayColor }} />
       </div>
-      <h3 className="text-lg font-bold text-gray-900 mb-2">{title}</h3>
+      <h3 className="text-base font-bold text-gray-900 mb-2">{title}</h3>
       <p className="text-sm text-gray-600 mb-6 max-w-sm">{message}</p>
       {actionLabel && onAction && (
         <button

@@ -173,7 +173,7 @@ const Wallet = () => {
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-white/80 text-xs font-medium mb-0.5">Available Earnings</p>
-              <p className="text-3xl font-extrabold tracking-tight truncate">₹{wallet.earnings?.toLocaleString() || 0}</p>
+              <p className="text-2xl font-extrabold tracking-tight truncate">₹{wallet.earnings?.toLocaleString() || 0}</p>
             </div>
             <button
               onClick={() => navigate('/vendor/wallet/withdraw')}
@@ -194,7 +194,7 @@ const Wallet = () => {
                   <p className="text-white/80 text-xs font-medium">Amount Due to Admin</p>
                   <FiAlertCircle className="w-3.5 h-3.5 text-red-200 animate-pulse" />
                 </div>
-                <p className="text-2xl font-extrabold tracking-tight truncate">₹{wallet.dues?.toLocaleString() || 0}</p>
+                <p className="text-xl font-extrabold tracking-tight truncate">₹{wallet.dues?.toLocaleString() || 0}</p>
               </div>
               <div className="bg-white/20 p-2 rounded-lg backdrop-blur-sm shrink-0">
                 <FiArrowDown className="w-5 h-5 text-white" />
@@ -242,7 +242,7 @@ const Wallet = () => {
               </div>
               <p className="text-xs text-gray-600 font-semibold">Cash Collected</p>
             </div>
-            <p className="text-xl font-bold text-red-600">
+            <p className="text-lg font-bold text-red-600">
               ₹{wallet.totalCashCollected?.toLocaleString() || 0}
             </p>
           </div>
@@ -255,7 +255,7 @@ const Wallet = () => {
               </div>
               <p className="text-xs text-gray-600 font-semibold">Total Settled</p>
             </div>
-            <p className="text-xl font-bold text-green-600">
+            <p className="text-lg font-bold text-green-600">
               ₹{wallet.totalSettled?.toLocaleString() || 0}
             </p>
           </div>
@@ -381,7 +381,7 @@ const Wallet = () => {
                         <p className="font-bold text-gray-900 text-sm">
                           {getTransactionLabel(txn.type)}
                         </p>
-                        <p className={`text-base font-bold shrink-0 ${['cash_collected', 'tds_deduction', 'withdrawal', 'platform_fee'].includes(txn.type)
+                        <p className={`text-sm font-bold shrink-0 ${['cash_collected', 'tds_deduction', 'withdrawal', 'platform_fee'].includes(txn.type)
                           ? 'text-red-600'
                           : 'text-green-600'
                           }`}>

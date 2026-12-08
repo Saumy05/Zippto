@@ -93,7 +93,7 @@ const WorkCompletionModal = ({ isOpen, onClose, job, onComplete, loading }) => {
             {/* Header */}
             <div className="px-8 pt-8 pb-4 flex justify-between items-start">
               <div>
-                <h3 className="text-2xl font-black text-gray-900 leading-tight">Complete Work</h3>
+                <h3 className="text-xl font-black text-gray-900 leading-tight">Complete Work</h3>
                 <p className="text-xs text-green-600 font-bold uppercase tracking-wider mt-1">Step 2 of 3 · Finish work</p>
               </div>
               <button
@@ -186,7 +186,7 @@ const WorkCompletionModal = ({ isOpen, onClose, job, onComplete, loading }) => {
               <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 flex items-center justify-between">
                 <div>
                   <p className="text-xs font-bold text-gray-400 uppercase">Estimated Bill Value</p>
-                  <p className="text-lg font-black text-gray-800">₹{calculateTotal().toFixed(2)}</p>
+                  <p className="text-base font-black text-gray-800">₹{calculateTotal().toFixed(2)}</p>
                 </div>
                 <div className="w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center text-green-600 shadow-sm">
                   <FiDollarSign className="w-5 h-5" />

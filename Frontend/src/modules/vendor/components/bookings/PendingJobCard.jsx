@@ -92,7 +92,7 @@ const PendingJobCard = ({ booking, onAccept, onReject, onClick, loadingAction, s
               {booking.serviceCategory || (booking.serviceId?.category?.title) || (booking.categoryName) || 'General Service'}
             </p>
             <div className="flex items-center gap-2 mb-1">
-              <p className="font-bold text-slate-900 text-base leading-snug truncate">
+              <p className="font-bold text-slate-900 text-sm leading-snug truncate">
                 {booking.serviceName || booking.serviceType || booking.serviceId?.title || 'New Booking Request'}
               </p>
             </div>
@@ -140,7 +140,7 @@ const PendingJobCard = ({ booking, onAccept, onReject, onClick, loadingAction, s
               })()}
             </span>
           </div>
-          <div className="text-base font-extrabold text-slate-900">
+          <div className="text-sm font-extrabold text-slate-900">
             ₹{booking.price || booking.vendorEarnings || booking.finalAmount || 0}
           </div>
         </div>

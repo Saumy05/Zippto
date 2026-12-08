@@ -193,7 +193,7 @@ const VendorLogin = () => {
           <div className={`flex justify-center transition-all duration-300 auth-logo-wrapper ${isKeyboardOpen ? 'hidden' : 'mb-2 sm:mb-3'}`}>
             <Logo className="h-12 w-12 sm:h-16 sm:w-16 mx-auto transform hover:scale-105 transition-transform duration-300" />
           </div>
-          <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-gray-900 tracking-tight">
+          <h2 className="text-lg sm:text-xl lg:text-2xl font-extrabold text-gray-900 tracking-tight">
             {step === 'phone' ? 'Vendor Sign In' : 'Verify Identity'}
           </h2>
           <p className="mt-0.5 text-xs sm:text-sm text-gray-600 animate-stagger-1 animate-fade-in">
@@ -282,7 +282,7 @@ const VendorLogin = () => {
                         value={digit}
                         onChange={(e) => handleOtpChange(index, e.target.value)}
                         onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                        className="w-full h-11 sm:h-14 text-center text-lg sm:text-xl font-bold border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all duration-300 hover:border-gray-400"
+                        className="w-full h-11 sm:h-14 text-center text-base sm:text-lg font-bold border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all duration-300 hover:border-gray-400"
                         style={{
                           '--tw-ring-color': brandColor,
                           caretColor: brandColor,

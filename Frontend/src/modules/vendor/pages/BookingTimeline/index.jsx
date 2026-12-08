@@ -226,7 +226,7 @@ const BookingTimeline = () => {
             <span className="text-xs font-black text-gray-400 uppercase tracking-wider">
               #{booking.bookingNumber || booking._id?.slice(-6).toUpperCase()}
             </span>
-            <h2 className="text-base font-extrabold text-gray-900 mt-0.5">
+            <h2 className="text-sm font-extrabold text-gray-900 mt-0.5">
               {booking.serviceName || booking.serviceId?.title || 'Service Job'}
             </h2>
             <p className="text-xs text-gray-500 font-medium flex items-center gap-1 mt-1">
@@ -308,7 +308,7 @@ const BookingTimeline = () => {
                   type="number"
                   value={otpInput[i]}
                   onChange={(e) => handleOtpChange(i, e.target.value)}
-                  className="w-11 h-12 border border-gray-200 rounded-xl text-center font-bold text-lg focus:outline-none focus:border-teal-600"
+                  className="w-11 h-12 border border-gray-200 rounded-xl text-center font-bold text-base focus:outline-none focus:border-teal-600"
                   maxLength={1}
                 />
               ))}

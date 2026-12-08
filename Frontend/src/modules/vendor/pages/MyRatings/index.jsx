@@ -85,7 +85,7 @@ const MyRatings = () => {
           <div className="bg-white rounded-[32px] p-6 shadow-xl shadow-gray-200/50 border border-white">
             <div className="grid grid-cols-5 gap-6">
               <div className="col-span-2 flex flex-col items-center justify-center border-r border-gray-100">
-                <h2 className="text-5xl font-black text-gray-900 mb-2">
+                <h2 className="text-3xl font-black text-gray-900 mb-2">
                   {stats.averageRating?.toFixed(1) || '0.0'}
                 </h2>
                 <div className="flex gap-1 mb-2">
@@ -114,7 +114,7 @@ const MyRatings = () => {
         {/* Reviews List */}
         <div className="space-y-4">
           <div className="flex items-center justify-between px-2">
-            <h3 className="text-lg font-black text-gray-900">Recent Feedback</h3>
+            <h3 className="text-base font-black text-gray-900">Recent Feedback</h3>
             <button className="p-2 bg-white rounded-xl shadow-sm border border-gray-100">
               <FiFilter className="w-4 h-4 text-gray-600" />
             </button>

@@ -21,7 +21,7 @@ const ScanAndPayModal = ({
             <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3">
               <MdQrCode className="w-6 h-6" />
             </div>
-            <h2 className="text-xl font-black text-gray-900 mb-1">Scan & Pay</h2>
+            <h2 className="text-lg font-black text-gray-900 mb-1">Scan & Pay</h2>
             <p className="text-xs text-gray-500 mb-4 font-medium">
               Pay <span className="font-black text-gray-900">₹{amount.toFixed(2)}</span>
             </p>
@@ -76,8 +76,8 @@ const ScanAndPayModal = ({
             </div>
             
             <div className="text-center text-white mb-8">
-              <p className="text-2xl font-black mb-1">Scan to Pay</p>
-              <p className="text-gray-400 font-black text-xl">₹{amount.toFixed(2)}</p>
+              <p className="text-xl font-black mb-1">Scan to Pay</p>
+              <p className="text-gray-400 font-black text-lg">₹{amount.toFixed(2)}</p>
             </div>
 
             <button 

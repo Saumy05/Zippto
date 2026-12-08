@@ -42,9 +42,9 @@ const ActiveJobs = memo(() => {
   }, []);
 
   // Memoize loadJobs to prevent recreation
-  const loadJobs = useCallback(async (currentFilter, currentSearch) => {
+  const loadJobs = useCallback(async (currentFilter, currentSearch, showSpinner = true) => {
     try {
-      setLoading(true);
+      if (showSpinner) setLoading(true);
       const response = await getBookings({
         status: currentFilter,
         q: currentSearch,
@@ -87,9 +87,12 @@ const ActiveJobs = memo(() => {
   }, [filter, searchQuery, loadJobs]);
 
   useEffect(() => {
-    window.addEventListener('vendorJobsUpdated', () => loadJobs(filter, searchQuery));
+    // Same function reference for add/remove so listeners don't pile up;
+    // background refresh must not bring back the full-screen loader
+    const handleJobsUpdated = () => loadJobs(filter, searchQuery, false);
+    window.addEventListener('vendorJobsUpdated', handleJobsUpdated);
     return () => {
-      window.removeEventListener('vendorJobsUpdated', () => loadJobs(filter, searchQuery));
+      window.removeEventListener('vendorJobsUpdated', handleJobsUpdated);
     };
   }, [loadJobs, filter, searchQuery]);
 
@@ -247,7 +250,7 @@ const ActiveJobs = memo(() => {
                           >
                             <FiBriefcase className="w-4 h-4" style={{ color: statusColor }} />
                           </div>
-                          <h3 className="font-bold text-gray-800 text-base">{job.serviceType}</h3>
+                          <h3 className="font-bold text-gray-800 text-sm">{job.serviceType}</h3>
                         </div>
                         <div className="ml-8 mb-2">
                           <span
@@ -263,7 +266,7 @@ const ActiveJobs = memo(() => {
                         </div>
                       </div>
                       <div
-                        className="px-3 py-2 rounded-lg font-bold text-lg flex items-center justify-center min-w-[80px]"
+                        className="px-3 py-2 rounded-lg font-bold text-base flex items-center justify-center min-w-[80px]"
                         style={{
                           background: `linear-gradient(135deg, ${themeColors.button}15 0%, ${themeColors.button}10 100%)`,
                           color: themeColors.button,

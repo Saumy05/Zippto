@@ -41,7 +41,7 @@ const BookingCard = ({ booking, onClick }) => {
             <ServiceTypeBadge serviceType={booking.serviceType} />
             <StatusBadge status={booking.status} size="sm" />
           </div>
-          <h3 className="font-bold text-lg text-gray-900 mb-1">
+          <h3 className="font-bold text-base text-gray-900 mb-1">
             {booking.user?.name || 'Customer'}
           </h3>
         </div>

@@ -67,7 +67,7 @@ const StatsCards = memo(({ stats }) => {
                 </div>
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-none mb-2">
+                <p className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-none mb-2">
                   {card.value}
                 </p>
                 <span className={`inline-block text-[11px] font-medium px-2 py-0.5 rounded-md ${card.badgeBg}`}>

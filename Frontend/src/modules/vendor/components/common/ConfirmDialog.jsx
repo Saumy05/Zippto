@@ -89,7 +89,7 @@ const ConfirmDialog = ({
 
             {/* Content */}
             <div className="text-center mb-8">
-              <h3 className="text-2xl font-bold text-gray-900 mb-3">{title}</h3>
+              <h3 className="text-xl font-bold text-gray-900 mb-3">{title}</h3>
               <p className="text-sm text-gray-500 leading-relaxed font-medium">
                 {message}
               </p>

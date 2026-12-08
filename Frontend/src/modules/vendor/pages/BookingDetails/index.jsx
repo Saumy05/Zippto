@@ -388,7 +388,7 @@ export default function BookingDetails() {
         <div className="w-16 h-16 bg-white rounded-2xl shadow-sm border border-slate-200 flex items-center justify-center mb-4">
           <FiAlertCircle className="w-8 h-8 text-slate-400" />
         </div>
-        <h3 className="text-base font-extrabold text-slate-900 mb-1">Booking Not Found</h3>
+        <h3 className="text-sm font-extrabold text-slate-900 mb-1">Booking Not Found</h3>
         <p className="text-xs text-slate-500 mb-5 max-w-xs">The requested job details could not be retrieved.</p>
         <button
           onClick={() => navigate('/vendor/jobs')}
@@ -531,7 +531,7 @@ export default function BookingDetails() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Service Type</p>
-              <p className="text-xl font-bold" style={{ color: themeColors.button }}>
+              <p className="text-lg font-bold" style={{ color: themeColors.button }}>
                 {booking.serviceType}
               </p>
             </div>
@@ -727,7 +727,7 @@ export default function BookingDetails() {
                     {brandIcon ? (
                       <img src={brandIcon} alt={brandName} className="w-6 h-6 object-contain" />
                     ) : (
-                      <span className="text-base font-black text-slate-400">{brandName.charAt(0)}</span>
+                      <span className="text-sm font-black text-slate-400">{brandName.charAt(0)}</span>
                     )}
                   </div>
                   <div>
@@ -762,7 +762,7 @@ export default function BookingDetails() {
               ))}
               <div className="flex justify-between items-center pt-2 border-t border-gray-100 mt-1">
                 <p className="text-sm font-semibold text-gray-700">Total Base Price</p>
-                <p className="text-base font-bold" style={{ color: themeColors.button }}>₹{(booking.basePrice || 0).toFixed(2)}</p>
+                <p className="text-sm font-bold" style={{ color: themeColors.button }}>₹{(booking.basePrice || 0).toFixed(2)}</p>
               </div>
             </div>
           </div>
@@ -789,7 +789,7 @@ export default function BookingDetails() {
         <div className="bg-white rounded-3xl overflow-hidden shadow-xl border border-gray-100 mb-6">
           <div className="bg-gray-900 px-6 py-6 text-white text-center">
             <p className="text-gray-400 text-xs font-medium uppercase tracking-widest mb-1">TOTAL INVOICE AMOUNT</p>
-            <h2 className="text-4xl font-black">₹{finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</h2>
+            <h2 className="text-3xl font-black">₹{finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</h2>
             {isPlanBenefit && (
               <span className="inline-block mt-2 bg-amber-500/20 text-amber-300 border border-amber-500/30 px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase">
                 Plan Benefit Applied
@@ -927,7 +927,7 @@ export default function BookingDetails() {
                     ? 'Total Net Earnings'
                     : 'Estimated Net Earnings'}
                 </span>
-                <span className="text-emerald-700 font-black text-xl">
+                <span className="text-emerald-700 font-black text-lg">
                   ₹{(bill?.vendorTotalEarning || booking.vendorEarnings || 0).toFixed(2)}
                 </span>
               </div>
@@ -998,7 +998,7 @@ export default function BookingDetails() {
                   <FiCreditCard className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 leading-tight">
+                  <h3 className="text-base font-bold text-gray-900 leading-tight">
                     {booking.paymentMethod === 'plan_benefit' ? 'Prepare Final Bill' : 'Collect Payment'}
                   </h3>
                   <p className="text-xs text-gray-500 font-medium tracking-wide uppercase">
@@ -1023,7 +1023,7 @@ export default function BookingDetails() {
                 <div className="bg-orange-50/50 rounded-2xl p-4 mb-6 border border-orange-100/50">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-gray-600">Amount to Collect</span>
-                    <span className="text-2xl font-black text-orange-600">
+                    <span className="text-xl font-black text-orange-600">
                       ₹{(booking.finalAmount || parseFloat(booking.price) || 0).toLocaleString()}
                     </span>
                   </div>
@@ -1079,7 +1079,7 @@ export default function BookingDetails() {
                   <FiCheckCircle className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 leading-tight">Paid Online</h3>
+                  <h3 className="text-base font-bold text-gray-900 leading-tight">Paid Online</h3>
                   <p className="text-xs text-green-600 font-bold uppercase tracking-wider">Payment Verified</p>
                 </div>
               </div>
@@ -1108,7 +1108,7 @@ export default function BookingDetails() {
                   <FiCheckCircle className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">Finish Job</h3>
+                  <h3 className="text-base font-bold text-gray-900">Finish Job</h3>
                   <p className="text-xs text-gray-500 font-medium tracking-wide uppercase">Step 2: Close Booking</p>
                 </div>
               </div>
@@ -1179,7 +1179,7 @@ export default function BookingDetails() {
               <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-2">
                 <FiCheckCircle className="w-7 h-7" />
               </div>
-              <h3 className="text-base font-black text-emerald-900">Job Completed & Settled</h3>
+              <h3 className="text-sm font-black text-emerald-900">Job Completed & Settled</h3>
               <p className="text-xs text-emerald-700 mt-1">This service is complete. Payment of ₹{(booking.finalAmount || 0).toLocaleString()} has been verified.</p>
             </div>
           ) : (

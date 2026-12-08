@@ -128,7 +128,7 @@ const ProfileDetails = () => {
       <main className="px-4 pt-4 pb-6">
         {/* Header with Edit Button */}
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-bold text-gray-900 text-lg">Profile Information</h3>
+          <h3 className="font-bold text-gray-900 text-base">Profile Information</h3>
           <button
             onClick={() => navigate('/vendor/profile/edit')}
             className="p-2 rounded-lg hover:scale-105 transition-all flex items-center gap-1.5"

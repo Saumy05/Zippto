@@ -258,7 +258,7 @@ const SettlementRequest = () => {
           }}
         >
           <p className="text-white/80 text-sm mb-1">Total Amount Due</p>
-          <p className="text-3xl font-bold text-white">₹{wallet.amountDue?.toLocaleString() || 0}</p>
+          <p className="text-2xl font-bold text-white">₹{wallet.amountDue?.toLocaleString() || 0}</p>
         </div>
 
         {/* Settlement Form */}

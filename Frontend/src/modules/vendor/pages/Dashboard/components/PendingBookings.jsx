@@ -70,7 +70,7 @@ const PendingBookings = memo(({ bookings, setPendingBookings, setActiveAlertBook
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-base font-bold text-gray-800">Pending Alerts</h2>
+        <h2 className="text-sm font-bold text-gray-800">Pending Alerts</h2>
         <button
           onClick={() => navigate('/vendor/booking-alerts')}
           className="text-sm font-medium"

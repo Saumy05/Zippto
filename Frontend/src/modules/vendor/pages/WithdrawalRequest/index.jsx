@@ -217,8 +217,8 @@ const WithdrawalRequest = () => {
               Available Earnings
             </span>
             <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-black text-white/90">₹</span>
-              <span className="text-5xl font-black text-white tracking-tight">
+              <span className="text-xl font-black text-white/90">₹</span>
+              <span className="text-3xl font-black text-white tracking-tight">
                 {wallet.available.toLocaleString()}
               </span>
             </div>
@@ -255,7 +255,7 @@ const WithdrawalRequest = () => {
           </div>
 
           <div className="relative">
-            <div className="absolute top-1/2 left-4 -translate-y-1/2 text-slate-400 font-black text-2xl">₹</div>
+            <div className="absolute top-1/2 left-4 -translate-y-1/2 text-slate-400 font-black text-xl">₹</div>
             <input
               type="text"
               value={amount}
@@ -263,7 +263,7 @@ const WithdrawalRequest = () => {
               placeholder="0"
               className={`w-full pl-10 pr-4 py-4 bg-slate-50 rounded-2xl border-2 ${
                 error ? 'border-red-300 bg-red-50/50 text-red-600' : 'border-slate-200 focus:border-emerald-500 focus:bg-white'
-              } text-3xl font-black text-center focus:outline-none transition-all text-slate-900`}
+              } text-2xl font-black text-center focus:outline-none transition-all text-slate-900`}
             />
           </div>
 
@@ -303,7 +303,7 @@ const WithdrawalRequest = () => {
               </div>
               <div className="pt-2 border-t border-emerald-200 flex justify-between items-baseline font-extrabold text-slate-900">
                 <span className="text-xs uppercase tracking-wider text-slate-500">Net Credit to Bank:</span>
-                <span className="text-xl font-black text-emerald-600">₹{netAmount.toLocaleString()}</span>
+                <span className="text-lg font-black text-emerald-600">₹{netAmount.toLocaleString()}</span>
               </div>
             </div>
           )}

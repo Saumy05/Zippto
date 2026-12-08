@@ -464,7 +464,7 @@ const BookingMap = () => {
             <span className="text-xs font-bold text-[#80cbc4] tracking-wide mr-1.5 lowercase">
               {maneuverTarget.prefix}
             </span>
-            <h2 className="text-base sm:text-xl font-black text-white tracking-tight truncate leading-snug inline">
+            <h2 className="text-sm sm:text-lg font-black text-white tracking-tight truncate leading-snug inline">
               {maneuverTarget.name}
             </h2>
           </div>
@@ -515,7 +515,7 @@ const BookingMap = () => {
             <div className="w-16 h-16 rounded-full bg-orange-50 flex items-center justify-center mb-4">
               <FiAlertTriangle className="w-8 h-8 text-orange-500" />
             </div>
-            <h3 className="text-lg font-black text-gray-800 mb-2">Route Not Found</h3>
+            <h3 className="text-base font-black text-gray-800 mb-2">Route Not Found</h3>
             <p className="text-sm text-gray-500 mb-6 leading-relaxed">
               We couldn't calculate a driving path to this location. The destination might be unreachable by road or off the map.
             </p>
@@ -683,7 +683,7 @@ const BookingMap = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-12 h-12 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xl font-bold active:scale-90 transition-all cursor-pointer shadow-2xs"
+            className="w-12 h-12 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-lg font-bold active:scale-90 transition-all cursor-pointer shadow-2xs"
             title="Exit Navigation"
           >
             <FiX className="w-6 h-6 stroke-[2.5]" />
@@ -695,10 +695,10 @@ const BookingMap = () => {
             className="flex-1 text-center cursor-pointer px-3"
           >
             <div className="flex items-center justify-center gap-1.5 mb-0.5">
-              <span className="text-2xl sm:text-3xl font-black text-[#15803d] tracking-tight">
+              <span className="text-xl sm:text-2xl font-black text-[#15803d] tracking-tight">
                 {duration || '4 min'}
               </span>
-              <span className="text-emerald-600 text-lg">🍃</span>
+              <span className="text-emerald-600 text-base">🍃</span>
             </div>
             <p className="text-xs font-bold text-slate-500 tracking-wide">
               {distance || '1.1 km'} • {arrivalClockTime || '18:12'}

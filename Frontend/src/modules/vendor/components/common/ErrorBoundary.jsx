@@ -23,8 +23,8 @@ class ErrorBoundary extends React.Component {
       return (
         <div className="flex items-center justify-center min-h-screen" style={{ background: 'linear-gradient(135deg, #FCD34D 0%, #FDE68A 50%, #FFFFFF 100%)' }}>
           <div className="flex flex-col items-center gap-4 p-6 max-w-md mx-auto">
-            <div className="text-6xl">⚠️</div>
-            <h2 className="text-2xl font-bold text-gray-800 text-center">Something went wrong</h2>
+            <div className="text-4xl">⚠️</div>
+            <h2 className="text-xl font-bold text-gray-800 text-center">Something went wrong</h2>
             <p className="text-gray-600 text-center">
               The vendor app encountered an error. Please try refreshing the page.
             </p>

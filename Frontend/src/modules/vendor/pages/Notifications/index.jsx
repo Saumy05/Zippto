@@ -247,7 +247,7 @@ const Notifications = () => {
               >
                 <div className="flex items-start gap-3">
                   <div
-                    className="w-10 h-10 rounded-full flex items-center justify-center text-xl flex-shrink-0"
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-lg flex-shrink-0"
                     style={{ backgroundColor: `${getNotificationColor(notif.type)}15` }}
                   >
                     {getNotificationIcon(notif.type)}
@@ -320,7 +320,7 @@ const Notifications = () => {
               <div className="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center mb-4">
                 <FiTrash2 className="w-6 h-6 text-red-500" />
               </div>
-              <h3 className="text-xl font-bold text-gray-900">Clear All Notifications?</h3>
+              <h3 className="text-lg font-bold text-gray-900">Clear All Notifications?</h3>
               <p className="text-sm text-gray-500 mt-2">This action cannot be undone.</p>
             </div>
             <div className="grid grid-cols-2 gap-3">

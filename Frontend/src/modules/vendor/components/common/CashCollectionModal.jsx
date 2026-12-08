@@ -181,7 +181,7 @@ const CashCollectionModal = ({
       `}>  {/* Header */}
         <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50 flex-shrink-0">
           <div>
-            <h3 className="text-xl font-bold text-gray-900">{step === 'summary' ? 'Collect Cash' : 'Verify OTP'}</h3>
+            <h3 className="text-lg font-bold text-gray-900">{step === 'summary' ? 'Collect Cash' : 'Verify OTP'}</h3>
             <p className="text-xs text-gray-500 font-medium tracking-wide uppercase">
               {step === 'summary' ? 'Review Bill & Send OTP' : 'Enter Customer Code'}
             </p>
@@ -216,7 +216,7 @@ const CashCollectionModal = ({
                 <div className="bg-blue-50/50 rounded-2xl p-5 mb-6 border border-blue-100/50">
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-sm font-medium text-blue-800">Booking Amount</span>
-                    <span className="text-lg font-bold text-blue-900">₹{baseAmount.toLocaleString()}</span>
+                    <span className="text-base font-bold text-blue-900">₹{baseAmount.toLocaleString()}</span>
                   </div>
                   <p className="text-[11px] text-blue-600/80">Original service booking amount</p>
                 </div>
@@ -305,7 +305,7 @@ const CashCollectionModal = ({
                     value={otp[i]}
                     onChange={(e) => handleOtpChange(i, e.target.value)}
                     onFocus={handleInputFocus}
-                    className="w-12 h-14 border-2 border-gray-100 rounded-xl text-center text-2xl font-bold focus:border-blue-500 focus:outline-none bg-gray-50 transition-all"
+                    className="w-12 h-14 border-2 border-gray-100 rounded-xl text-center text-xl font-bold focus:border-blue-500 focus:outline-none bg-gray-50 transition-all"
                     maxLength={1}
                   />
                 ))}
@@ -332,7 +332,7 @@ const CashCollectionModal = ({
               </div>
               <div className="flex justify-between items-end">
                 <div>
-                  <p className="text-3xl font-black tracking-tight">₹{finalTotal.toLocaleString()}</p>
+                  <p className="text-2xl font-black tracking-tight">₹{finalTotal.toLocaleString()}</p>
                 </div>
                 <div className="text-right">
                   <div className="px-2 py-1 bg-blue-500/20 text-blue-400 text-[10px] font-bold rounded-lg border border-blue-500/30">

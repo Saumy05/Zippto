@@ -155,7 +155,7 @@ const Header = memo(({
             >
               <FiArrowLeft className="w-5 h-5" />
             </motion.button>
-            <h1 className="text-xl font-extrabold tracking-tight text-[#0B132B] leading-tight truncate">
+            <h1 className="text-lg font-extrabold tracking-tight text-[#0B132B] leading-tight truncate">
               {title || 'Partner Portal'}
             </h1>
           </div>
@@ -181,7 +181,7 @@ const Header = memo(({
           </Link>
 
           <div className="min-w-0">
-            <h1 className="text-base sm:text-lg font-black tracking-tight text-[#0B132B] leading-tight truncate">
+            <h1 className="text-sm sm:text-base font-black tracking-tight text-[#0B132B] leading-tight truncate">
               {title || 'Partner Portal'}
             </h1>
             <Link

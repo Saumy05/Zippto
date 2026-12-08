@@ -553,8 +553,8 @@ const Dashboard = memo(() => {
     return (
       <div className="min-h-screen pb-20 flex items-center justify-center" style={{ background: themeColors.backgroundGradient }}>
         <div className="text-center px-6">
-          <div className="text-red-400 text-6xl mb-4">⚠️</div>
-          <h2 className="text-white text-xl font-semibold mb-2">Failed to Load Dashboard</h2>
+          <div className="text-red-400 text-4xl mb-4">⚠️</div>
+          <h2 className="text-white text-lg font-semibold mb-2">Failed to Load Dashboard</h2>
           <p className="text-gray-300 mb-6">{error}</p>
           <button
             onClick={() => window.location.reload()}
@@ -587,7 +587,7 @@ const Dashboard = memo(() => {
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-sm sm:text-base font-bold text-amber-950">
+                    <h3 className="text-sm sm:text-sm font-bold text-amber-950">
                       Application Under Review
                     </h3>
                     <span className="text-[10px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 border border-amber-300/60">
@@ -672,7 +672,7 @@ const Dashboard = memo(() => {
               </div>
 
               <div>
-                <h1 className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-tight truncate group-hover:text-teal-700 transition-colors">
+                <h1 className="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight truncate group-hover:text-teal-700 transition-colors">
                   {vendorProfile.name}
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-500 font-medium truncate">
@@ -803,7 +803,7 @@ const Dashboard = memo(() => {
             <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-extrabold text-slate-900 tracking-tight">Active & Recent Jobs</h2>
+                  <h2 className="text-base font-extrabold text-slate-900 tracking-tight">Active & Recent Jobs</h2>
                   <p className="text-xs text-slate-500 font-medium">Track ongoing assignments and dispatch progress</p>
                 </div>
                 {recentJobs.length > 0 && (
@@ -857,7 +857,7 @@ const Dashboard = memo(() => {
                         <div className="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/60">
                           <div className="text-left sm:text-right">
                             <p className="text-xs font-semibold text-slate-400">Earnings</p>
-                            <p className="text-base font-extrabold text-slate-900">₹{job.price}</p>
+                            <p className="text-sm font-extrabold text-slate-900">₹{job.price}</p>
                           </div>
                           <div className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 group-hover:bg-teal-600 group-hover:text-white group-hover:border-teal-600 transition-all">
                             <FiChevronRight className="w-4 h-4" />
@@ -882,7 +882,7 @@ const Dashboard = memo(() => {
             {/* Performance Overview Widget */}
             <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-extrabold text-slate-900">Performance Metrics</h2>
+                <h2 className="text-sm font-extrabold text-slate-900">Performance Metrics</h2>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${tierBadge.color}`}>
                   {tierBadge.label}
                 </span>
@@ -893,7 +893,7 @@ const Dashboard = memo(() => {
                 <div className="bg-amber-50/60 border border-amber-200/70 rounded-2xl p-4 text-center">
                   <div className="flex items-center justify-center gap-1 mb-1">
                     <FiStar className="w-4 h-4 text-amber-500 fill-amber-500" />
-                    <span className="text-2xl font-black text-slate-900">
+                    <span className="text-xl font-black text-slate-900">
                       {stats.rating > 0 ? stats.rating.toFixed(1) : '0.0'}
                     </span>
                   </div>
@@ -904,7 +904,7 @@ const Dashboard = memo(() => {
 
                 {/* Completed Card */}
                 <div className="bg-emerald-50/60 border border-emerald-200/70 rounded-2xl p-4 text-center">
-                  <p className="text-2xl font-black text-slate-900 mb-1">
+                  <p className="text-xl font-black text-slate-900 mb-1">
                     {stats.completedJobs}
                   </p>
                   <p className="text-xs font-semibold text-slate-600">Total Fulfilled</p>
@@ -929,7 +929,7 @@ const Dashboard = memo(() => {
 
             {/* Quick Operations Panel */}
             <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
-              <h2 className="text-base font-extrabold text-slate-900">Quick Operations</h2>
+              <h2 className="text-sm font-extrabold text-slate-900">Quick Operations</h2>
 
               <div className="grid grid-cols-1 gap-2">
                 {[
