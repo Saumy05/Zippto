@@ -17,6 +17,7 @@ const Users = lazy(() => import('../pages/Users'));
 const Vendors = lazy(() => import('../pages/Vendors'));
 const Bookings = lazy(() => import('../pages/Bookings'));
 const BookingTracking = lazy(() => import('../pages/Bookings/Tracking'));
+const BookingDetails = lazy(() => import('../pages/Bookings/BookingDetails'));
 const Payments = lazy(() => import('../pages/Payments'));
 const Reports = lazy(() => import('../pages/Reports'));
 const Notifications = lazy(() => import('../pages/Notifications'));
@@ -62,6 +63,7 @@ const AdminRoutes = () => {
           <Route path="vendors/*" element={<PermissionRoute anyOf={["vendors.view"]}><Vendors /></PermissionRoute>} />
           <Route path="bookings" element={<PermissionRoute anyOf={["bookings.view"]}><Bookings /></PermissionRoute>} />
           <Route path="bookings/:id/invoice" element={<AdminInvoicePage />} />
+          <Route path="bookings/:id" element={<PermissionRoute anyOf={["bookings.view"]}><BookingDetails /></PermissionRoute>} />
           <Route path="bookings/tracking" element={<PermissionRoute anyOf={["bookings.view"]}><BookingTracking /></PermissionRoute>} />
           <Route path="bookings/notifications" element={<Navigate to="/admin/notifications" replace />} />
           <Route path="user-categories/*" element={<PermissionRoute anyOf={["catalog.view"]}><UserCategories /></PermissionRoute>} />

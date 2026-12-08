@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import AllVendors from './AllVendors';
 import VendorBookings from './VendorBookings';
 import VendorAnalytics from './VendorAnalytics';
+import VendorDetails from './VendorDetails';
 import VendorPayments from './VendorPayments';
 
 const Vendors = () => {
@@ -26,6 +27,7 @@ const Vendors = () => {
           <Route path="bookings" element={<VendorBookings />} />
           <Route path="analytics" element={<VendorAnalytics />} />
           <Route path="payments" element={<VendorPayments />} />
+          <Route path=":id" element={<VendorDetails />} />
           <Route path="*" element={<Navigate to="/admin/vendors/all" replace />} />
         </Routes>
       </motion.div>

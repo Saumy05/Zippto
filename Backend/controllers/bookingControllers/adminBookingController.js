@@ -1,4 +1,6 @@
 const Booking = require('../../models/Booking');
+const VendorBill = require('../../models/VendorBill');
+const Transaction = require('../../models/Transaction');
 const { validationResult } = require('express-validator');
 const { BOOKING_STATUS } = require('../../utils/constants');
 const { releaseRedemptionForBooking } = require('../../services/couponService');
@@ -100,9 +102,17 @@ const getBookingById = async (req, res) => {
       });
     }
 
+    // Payment side of the order: the final bill (revenue split) and every ledger entry tied to this booking
+    const [vendorBill, transactions] = await Promise.all([
+      VendorBill.findOne(booking.vendorBillId ? { _id: booking.vendorBillId } : { bookingId: booking._id }).lean(),
+      Transaction.find({ bookingId: booking._id }).sort({ createdAt: 1 }).lean()
+    ]);
+
     res.status(200).json({
       success: true,
-      data: booking
+      data: booking,
+      vendorBill: vendorBill || null,
+      transactions
     });
   } catch (error) {
     console.error('Get booking error:', error);

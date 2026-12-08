@@ -24,48 +24,14 @@ import {
   FiDollarSign
 } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import CardShell from '../UserCategories/components/CardShell';
 import Modal from '../UserCategories/components/Modal';
 import adminVendorService from '../../../../services/adminVendorService';
 
-// Previews a vendor document. Images render inline; PDFs / anything the browser can't draw
-// fall back to an "Open document" tile so the admin can always reach the file.
-const isPdfUrl = (url = '') => /^data:application\/pdf/i.test(url) || /\.pdf(\?|#|$)/i.test(url);
-
-const DocPreview = ({ url, alt, heightClass = 'h-40' }) => {
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    setFailed(false);
-  }, [url]);
-
-  if (isPdfUrl(url) || failed) {
-    return (
-      <a
-        href={url}
-        target="_blank"
-        rel="noreferrer"
-        className={`w-full ${heightClass} bg-blue-50 border border-blue-200 rounded-lg flex flex-col items-center justify-center gap-1 text-blue-700 hover:bg-blue-100 transition-colors`}
-      >
-        <FiShield className="w-6 h-6" />
-        <span className="text-xs font-semibold">Open document</span>
-      </a>
-    );
-  }
-
-  return (
-    <img
-      src={url}
-      alt={alt}
-      onError={() => setFailed(true)}
-      className={`w-full ${heightClass} object-cover rounded-lg border border-gray-200`}
-    />
-  );
-};
-
 const AllVendors = () => {
-  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const urlSearch = searchParams.get('search') || '';
   const [vendors, setVendors] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -78,8 +44,6 @@ const AllVendors = () => {
       setSearchQuery(q);
     }
   }, [searchParams]);
-  const [selectedVendor, setSelectedVendor] = useState(null);
-  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 
   // Edit Vendor State
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -255,10 +219,7 @@ const AllVendors = () => {
     }
   };
 
-  const handleViewDetails = (vendor) => {
-    setSelectedVendor(vendor);
-    setIsViewModalOpen(true);
-  };
+  const handleViewDetails = (vendor) => navigate(`/admin/vendors/${vendor.id}`);
 
   // Open Edit Modal with vendor details populated
   const handleOpenEditModal = (vendor) => {
@@ -384,20 +345,16 @@ const AllVendors = () => {
     }
   };
 
-  const getStatusBadge = (status) => {
-    const styles = {
-      pending: 'bg-yellow-100 text-yellow-800 border-yellow-300',
-      approved: 'bg-green-100 text-green-800 border-green-300',
-      rejected: 'bg-red-100 text-red-800 border-red-300',
-      suspended: 'bg-orange-100 text-orange-800 border-orange-300'
-    };
-
-    return (
-      <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${styles[status] || styles.pending}`}>
-        {(status || 'pending').charAt(0).toUpperCase() + (status || 'pending').slice(1)}
-      </span>
-    );
-  };
+  // Arriving from a vendor page's "Edit" button (?edit=<id>): open that vendor's edit form once the list has loaded
+  useEffect(() => {
+    const editId = searchParams.get('edit');
+    if (!editId || vendors.length === 0) return;
+    const target = vendors.find((v) => v.id === editId);
+    if (target) handleOpenEditModal(target);
+    const next = new URLSearchParams(searchParams);
+    next.delete('edit');
+    setSearchParams(next, { replace: true });
+  }, [vendors, searchParams]);
 
   const pendingCount = vendors.filter(v => v.approvalStatus === 'pending').length;
   const approvedCount = vendors.filter(v => v.approvalStatus === 'approved').length;
@@ -574,234 +531,6 @@ const AllVendors = () => {
           </div>
         </div>
       </CardShell>
-
-      {/* ── View Vendor Details Modal ────────────────────────────────────────── */}
-      <Modal
-        isOpen={isViewModalOpen}
-        onClose={() => {
-          // Keep selectedVendor so the modal body doesn't collapse mid exit-animation (caused flicker)
-          setIsViewModalOpen(false);
-        }}
-        title="Vendor Details"
-        size="lg"
-      >
-        {selectedVendor && (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-black text-lg">
-                  {(selectedVendor.name || 'V')[0]?.toUpperCase()}
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-gray-900">{selectedVendor.name}</h3>
-                  <p className="text-xs text-gray-500">{selectedVendor.businessName || 'Individual Partner'}</p>
-                </div>
-              </div>
-              <button
-                onClick={() => {
-                  const v = selectedVendor;
-                  setIsViewModalOpen(false);
-                  handleOpenEditModal(v);
-                }}
-                className="px-3 py-1.5 bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold text-xs rounded-xl border border-amber-200/60 flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <FiEdit2 className="w-3.5 h-3.5" />
-                Edit Details
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Business name, service categories and address are not collected at registration -
-                  they only appear once the vendor has filled them in from their profile */}
-              {selectedVendor.businessName && (
-                <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-100">
-                  <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Business Name</label>
-                  <div className="text-sm font-semibold text-gray-900">{selectedVendor.businessName}</div>
-                </div>
-              )}
-              <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-100">
-                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Owner Name</label>
-                <div className="text-sm font-semibold text-gray-900">{selectedVendor.name}</div>
-              </div>
-              <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-100">
-                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Email</label>
-                <div className="text-sm font-semibold text-gray-900">{selectedVendor.email || 'N/A'}</div>
-              </div>
-              <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-100">
-                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Phone</label>
-                <div className="text-sm font-semibold text-gray-900 font-mono">{selectedVendor.phone}</div>
-              </div>
-              {(Array.isArray(selectedVendor.service) ? selectedVendor.service.length > 0 : !!selectedVendor.service) && (
-                <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-100 sm:col-span-2">
-                  <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Service Categories</label>
-                  <div className="text-sm font-semibold text-blue-600">
-                    {Array.isArray(selectedVendor.service) ? selectedVendor.service.join(', ') : selectedVendor.service}
-                  </div>
-                </div>
-              )}
-              <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-100">
-                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Approval Status</label>
-                <div className="mt-1">{getStatusBadge(selectedVendor.approvalStatus)}</div>
-              </div>
-              <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-100">
-                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Login Status</label>
-                <div className={`text-sm font-bold mt-1 ${selectedVendor.isActive ? 'text-green-600' : 'text-red-600'}`}>
-                  {selectedVendor.isActive ? '● Active (Login Enabled)' : '○ Inactive (Login Disabled)'}
-                </div>
-              </div>
-              {(() => {
-                const addressText = selectedVendor.address?.fullAddress ||
-                  `${selectedVendor.address?.addressLine1 || ''} ${selectedVendor.address?.city || ''} ${selectedVendor.address?.state || ''} ${selectedVendor.address?.pincode || ''}`.trim();
-                return addressText ? (
-                  <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-100 sm:col-span-2">
-                    <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Address</label>
-                    <div className="text-xs font-medium text-gray-700">{addressText}</div>
-                  </div>
-                ) : null;
-              })()}
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-3">KYC Documents</label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {selectedVendor.documents?.aadhar && (
-                  <div className="p-3 bg-gray-50 rounded-xl border border-gray-200">
-                    <label className="block text-xs font-bold text-gray-600 mb-2">Aadhar Front</label>
-                    <DocPreview url={selectedVendor.documents.aadhar} alt="Aadhar Front" />
-                    <a
-                      href={selectedVendor.documents.aadhar}
-                      download
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-2 inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-700 font-bold"
-                    >
-                      <FiDownload className="w-3.5 h-3.5" />
-                      Download
-                    </a>
-                  </div>
-                )}
-                {selectedVendor.documents?.aadharBack && (
-                  <div className="p-3 bg-gray-50 rounded-xl border border-gray-200">
-                    <label className="block text-xs font-bold text-gray-600 mb-2">Aadhar Back</label>
-                    <DocPreview url={selectedVendor.documents.aadharBack} alt="Aadhar Back" />
-                    <a
-                      href={selectedVendor.documents.aadharBack}
-                      download
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-2 inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-700 font-bold"
-                    >
-                      <FiDownload className="w-3.5 h-3.5" />
-                      Download
-                    </a>
-                  </div>
-                )}
-                {selectedVendor.documents?.pan && (
-                  <div className="p-3 bg-gray-50 rounded-xl border border-gray-200">
-                    <label className="block text-xs font-bold text-gray-600 mb-2">PAN Card</label>
-                    <DocPreview url={selectedVendor.documents.pan} alt="PAN" />
-                    <a
-                      href={selectedVendor.documents.pan}
-                      download
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-2 inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-700 font-bold"
-                    >
-                      <FiDownload className="w-3.5 h-3.5" />
-                      Download
-                    </a>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Experience Details Panel */}
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">Work Experience</label>
-                {(selectedVendor.experience?.yearsOfExperience || selectedVendor.experience?.certificate || selectedVendor.experience?.description) ? (
-                  <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700 rounded-full border border-amber-200">Provided</span>
-                ) : (
-                  <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-gray-100 text-gray-500 rounded-full border border-gray-200">Not Provided</span>
-                )}
-              </div>
-
-              {(selectedVendor.experience?.yearsOfExperience || selectedVendor.experience?.certificate || selectedVendor.experience?.description) ? (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {/* Years of Experience */}
-                    <div className="p-3 bg-amber-50 rounded-xl border border-amber-100">
-                      <label className="block text-[11px] font-bold text-amber-600 uppercase tracking-wider mb-1">Years of Experience</label>
-                      <div className="text-sm font-bold text-gray-900">
-                        {selectedVendor.experience?.yearsOfExperience || <span className="text-gray-400 font-normal italic">Not specified</span>}
-                      </div>
-                    </div>
-
-                    {/* Certificate */}
-                    {selectedVendor.experience?.certificate ? (
-                      <div className="p-3 bg-gray-50 rounded-xl border border-gray-200">
-                        <label className="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-2">Trade / ITI Certificate</label>
-                        <DocPreview url={selectedVendor.experience.certificate} alt="Experience Certificate" heightClass="h-32" />
-                        <a
-                          href={selectedVendor.experience.certificate}
-                          download
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-2 inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-700 font-bold"
-                        >
-                          <FiDownload className="w-3.5 h-3.5" />
-                          Download Certificate
-                        </a>
-                      </div>
-                    ) : (
-                      <div className="p-3 bg-gray-50 rounded-xl border border-gray-200 flex items-center justify-center">
-                        <span className="text-xs text-gray-400 italic">No certificate uploaded</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Description */}
-                  {selectedVendor.experience?.description && (
-                    <div className="p-3 bg-gray-50 rounded-xl border border-gray-200">
-                      <label className="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Experience Description</label>
-                      <p className="text-sm text-gray-700 leading-relaxed">{selectedVendor.experience.description}</p>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="p-4 bg-gray-50 rounded-xl border border-dashed border-gray-200 text-center">
-                  <p className="text-xs text-gray-400 italic">This vendor did not provide work experience details during signup.</p>
-                </div>
-              )}
-            </div>
-
-            {selectedVendor.approvalStatus === 'pending' && (
-              <div className="flex gap-3 pt-4 border-t border-gray-200">
-                <button
-                  onClick={async () => {
-                    await handleApprove(selectedVendor.id);
-                    setIsViewModalOpen(false);
-                  }}
-                  className="flex-1 px-4 py-3 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <FiCheck className="w-5 h-5" />
-                  Approve Vendor
-                </button>
-                <button
-                  onClick={async () => {
-                    await handleReject(selectedVendor.id);
-                    setIsViewModalOpen(false);
-                  }}
-                  className="flex-1 px-4 py-3 bg-red-600 text-white rounded-xl font-bold hover:bg-red-700 transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <FiX className="w-5 h-5" />
-                  Reject Vendor
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-      </Modal>
 
       {/* ── Edit Vendor Details Modal ────────────────────────────────────────── */}
       <Modal

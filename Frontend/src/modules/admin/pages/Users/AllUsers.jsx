@@ -20,12 +20,13 @@ import {
   FiDollarSign
 } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { adminUserService } from '../../../../services/adminUserService';
 import { CustomSelect } from '../../../../components/common';
 import Modal from '../UserCategories/components/Modal';
 
 const AllUsers = () => {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const urlSearch = searchParams.get('search') || '';
   const [users, setUsers] = useState([]);
@@ -42,10 +43,6 @@ const AllUsers = () => {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalUsers, setTotalUsers] = useState(0);
-
-  // View User Modal State
-  const [selectedUser, setSelectedUser] = useState(null);
-  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 
   // Edit User Modal State
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -142,10 +139,7 @@ const AllUsers = () => {
     }
   };
 
-  const handleViewUser = (user) => {
-    setSelectedUser(user);
-    setIsViewModalOpen(true);
-  };
+  const handleViewUser = (user) => navigate(`/admin/users/${user._id}`);
 
   const handleOpenEditUser = (user) => {
     setEditingUser(user);
@@ -405,79 +399,6 @@ const AllUsers = () => {
           </div>
         )}
       </div>
-
-      {/* ── View User Details Modal ────────────────────────────────────────── */}
-      <Modal
-        isOpen={isViewModalOpen}
-        onClose={() => {
-          setIsViewModalOpen(false);
-          setSelectedUser(null);
-        }}
-        title="Customer Details"
-        size="lg"
-      >
-        {selectedUser && (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-black text-lg">
-                  {(selectedUser.name || 'U')[0]?.toUpperCase()}
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-gray-900">{selectedUser.name}</h3>
-                  <p className="text-xs text-gray-500 font-mono">ID: {selectedUser._id}</p>
-                </div>
-              </div>
-              <button
-                onClick={() => {
-                  const u = selectedUser;
-                  setIsViewModalOpen(false);
-                  handleOpenEditUser(u);
-                }}
-                className="px-3 py-1.5 bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold text-xs rounded-xl border border-amber-200/60 flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <FiEdit2 className="w-3.5 h-3.5" />
-                Edit Details
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-100">
-                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Phone Number</label>
-                <div className="text-sm font-semibold text-gray-900 font-mono">{selectedUser.phone}</div>
-              </div>
-              <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-100">
-                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Email Address</label>
-                <div className="text-sm font-semibold text-gray-900">{selectedUser.email || 'N/A'}</div>
-              </div>
-              <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-100">
-                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Account Status</label>
-                <div className={`text-sm font-bold mt-1 ${selectedUser.isActive ? 'text-green-600' : 'text-red-600'}`}>
-                  {selectedUser.isActive ? '● Active (Login Enabled)' : '○ Blocked (Login Disabled)'}
-                </div>
-              </div>
-              <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-100">
-                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Wallet Balance</label>
-                <div className="text-sm font-bold text-emerald-600">₹{(selectedUser.wallet?.balance || 0).toLocaleString()}</div>
-              </div>
-              <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-100 sm:col-span-2">
-                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Registered Date</label>
-                <div className="text-xs font-semibold text-gray-700">
-                  {new Date(selectedUser.createdAt).toLocaleString()}
-                </div>
-              </div>
-              <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-100 sm:col-span-2">
-                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Saved Address</label>
-                <div className="text-xs font-medium text-gray-700">
-                  {selectedUser.addresses?.[0]?.addressLine1
-                    ? `${selectedUser.addresses[0].addressLine1}, ${selectedUser.addresses[0].city || ''} ${selectedUser.addresses[0].state || ''} ${selectedUser.addresses[0].pincode || ''}`
-                    : 'No saved address recorded'}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </Modal>
 
       {/* ── Edit User Details Modal ────────────────────────────────────────── */}
       <Modal

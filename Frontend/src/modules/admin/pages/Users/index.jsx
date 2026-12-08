@@ -7,6 +7,7 @@ import AllUsers from './AllUsers';
 import UserBookings from './UserBookings';
 import UserAnalytics from './UserAnalytics';
 import Transactions from './Transactions';
+import UserDetails from './UserDetails';
 
 const Users = () => {
   const location = useLocation();
@@ -26,6 +27,7 @@ const Users = () => {
           <Route path="bookings" element={<UserBookings />} />
           <Route path="analytics" element={<UserAnalytics />} />
           <Route path="transactions" element={<Transactions />} />
+          <Route path=":id" element={<UserDetails />} />
           <Route path="*" element={<Navigate to="/admin/users/all" replace />} />
         </Routes>
       </motion.div>

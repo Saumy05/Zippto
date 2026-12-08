@@ -393,9 +393,9 @@ const Bookings = () => {
                     <tr key={booking._id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-3 py-2 whitespace-nowrap align-middle">
                         <button
-                          onClick={() => navigate(`/admin/bookings/tracking?orderId=${booking._id}`)}
+                          onClick={() => navigate(`/admin/bookings/${booking._id}`)}
                           className="font-mono font-semibold text-slate-900 hover:text-blue-600 text-xs tracking-tight transition-colors cursor-pointer text-left"
-                          title="Click to Live Track"
+                          title="View booking details & payment"
                         >
                           #{booking.bookingNumber || booking._id.slice(-6).toUpperCase()}
                         </button>
@@ -442,6 +442,14 @@ const Bookings = () => {
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap align-middle text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            onClick={() => navigate(`/admin/bookings/${booking._id}`)}
+                            className="px-2 py-1 rounded-md bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold flex items-center gap-1 border border-slate-200 transition-all cursor-pointer shadow-2xs"
+                            title="Booking details & payment summary"
+                          >
+                            <span>Details</span>
+                          </button>
+
                           <button
                             onClick={() => navigate(`/admin/bookings/tracking?orderId=${booking._id}`)}
                             className="px-2 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-600 text-[11px] font-semibold flex items-center gap-1 border border-blue-100 transition-all cursor-pointer shadow-2xs"
