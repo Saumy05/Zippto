@@ -253,8 +253,10 @@ const Signup = () => {
   return (
     <div className="h-[100dvh] min-h-[100dvh] bg-gray-50 flex flex-col justify-center py-2 sm:py-8 px-4 sm:px-6 lg:px-8 relative overflow-hidden auth-screen-container">
       {/* Decorative Background Elements */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[#347989] opacity-[0.03] rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#D68F35] opacity-[0.03] rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[#347989] opacity-[0.03] rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#D68F35] opacity-[0.03] rounded-full blur-3xl pointer-events-none" />
+      </div>
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center mb-2.5 sm:mb-5 relative z-10 animate-fade-in auth-header-wrapper">
         <div className={`flex justify-center transition-all duration-300 auth-logo-wrapper ${isKeyboardOpen ? 'hidden' : 'mb-2 sm:mb-3'}`}>
