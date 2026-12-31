@@ -8,7 +8,7 @@ import { adminAuthService } from '../../../services/authService';
 const AdminLogin = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    email: 'admin@admin.com',
+    email: '',
     password: ''
   });
   const [showPassword, setShowPassword] = useState(false);
@@ -101,7 +101,7 @@ const AdminLogin = () => {
                   name="email"
                   value={formData.email}
                   onChange={handleInputChange}
-                  placeholder="admin@admin.com or 7389279971"
+                  placeholder="Enter your email or phone number"
                   className="w-full pl-12 pr-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:border-transparent text-gray-900"
                   style={{
                     focusRingColor: themeColors.button
@@ -122,7 +122,7 @@ const AdminLogin = () => {
             {/* Password Field */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Password or OTP
+                Password
               </label>
               <div className="relative">
                 <div className="absolute left-4 top-1/2 transform -translate-y-1/2">
@@ -133,7 +133,7 @@ const AdminLogin = () => {
                   name="password"
                   value={formData.password}
                   onChange={handleInputChange}
-                  placeholder="Enter password or OTP (e.g. 123456)"
+                  placeholder="Enter your password"
                   className="w-full pl-12 pr-12 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:border-transparent text-gray-900"
                   onFocus={(e) => {
                     e.target.style.borderColor = themeColors.button;
@@ -197,21 +197,6 @@ const AdminLogin = () => {
               {isLoading ? 'Logging in...' : 'Login'}
             </button>
           </form>
-
-          {/* Demo Credentials */}
-          <div
-            className="mt-8 p-4 rounded-xl"
-            style={{
-              background: 'linear-gradient(135deg, rgba(0, 166, 166, 0.1) 0%, rgba(0, 138, 138, 0.05) 100%)',
-              border: '1px solid rgba(0, 166, 166, 0.2)'
-            }}
-          >
-            <h3 className="text-sm font-semibold mb-2" style={{ color: themeColors.button }}>Demo Credentials:</h3>
-            <div className="text-sm text-gray-700 space-y-1">
-              <p>Phone / Email: 7389279971 / admin@admin.com</p>
-              <p>OTP / Password: 123456 / admin123</p>
-            </div>
-          </div>
         </div>
       </div>
     </div>

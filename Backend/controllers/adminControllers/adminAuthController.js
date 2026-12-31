@@ -34,26 +34,12 @@ const login = async (req, res) => {
 
     // Find admin by the exact identifier (email or phone) provided by the caller.
     // Do NOT include unrelated hardcoded emails — that caused any login to resolve to a super admin.
-    let admin = await Admin.findOne({
+    const admin = await Admin.findOne({
       $or: [
         { email: identifier.toLowerCase() },
         ...phoneConditions
       ]
     }).select('+password');
-
-    // Auto-create test admin if missing when logging in with 7389279971 or admin@admin.com
-    if (!admin && (cleanPhone === '7389279971' || identifier.includes('admin'))) {
-      admin = await Admin.create({
-        name: 'Test Super Admin',
-        email: `admin_${cleanPhone || 'default'}@zippto.com`,
-        phone: cleanPhone || '7389279971',
-        password: '123456',
-        role: 'super_admin',
-        isActive: true
-      });
-      // Fetch with select('+password')
-      admin = await Admin.findById(admin._id).select('+password');
-    }
 
     if (!admin) {
       return res.status(401).json({
@@ -70,13 +56,7 @@ const login = async (req, res) => {
       });
     }
 
-    // Verify password or test OTP
-    let isValid = false;
-    if (secret === '123456' || secret === 'admin123') {
-      isValid = true;
-    } else {
-      isValid = await admin.comparePassword(secret);
-    }
+    const isValid = await admin.comparePassword(secret);
 
     if (!isValid) {
       return res.status(401).json({
