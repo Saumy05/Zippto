@@ -1,9 +1,58 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { FiMail, FiLock, FiEye, FiEyeOff } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
-import { themeColors } from '../../../theme';
+import Logo from '../../../components/common/Logo';
 import { adminAuthService } from '../../../services/authService';
+
+const PHOTO_COLUMNS = [
+  ['cook', 'electrician', 'helper-house-help'],
+  ['plumber', 'home-helper', 'carpenter'],
+  ['salon_women', 'helper-party-helper', 'helper-care-helper']
+];
+
+// Slow-drifting wall of service photos. Each column repeats its photos once so the loop is seamless.
+const PhotoWall = () => (
+  <div className="absolute inset-0 grid grid-cols-3 gap-2 lg:gap-3 overflow-hidden" aria-hidden="true">
+    {PHOTO_COLUMNS.map((photos, i) => (
+      <div
+        key={photos[0]}
+        className="admin-photo-drift"
+        style={{ animationDuration: `${60 + i * 12}s`, animationDirection: i === 1 ? 'reverse' : 'normal' }}
+      >
+        {[...photos, ...photos].map((name, n) => (
+          <img
+            key={`${name}-${n}`}
+            src={`/admin_login/${name}.jpg`}
+            alt=""
+            className="block w-full aspect-square lg:aspect-[3/4] object-cover rounded-xl lg:rounded-2xl mb-2 lg:mb-3"
+          />
+        ))}
+      </div>
+    ))}
+  </div>
+);
+
+// The speed lines from the Zippto logo, enlarged: [x, y, colour]. Each runs off the right edge.
+const SPEED_LINES = [
+  [120, 0, '#FDB813'],
+  [20, 44, '#FFD978'],
+  [190, 88, '#FDB813']
+];
+
+// Height follows the free space above/below the login card, so the lines never run into it.
+const SpeedLines = ({ className }) => (
+  <svg
+    viewBox="0 0 480 110"
+    className={`hidden lg:block absolute pointer-events-none ${className}`}
+    style={{ height: 'clamp(0px, calc(50vh - 310px), 110px)' }}
+    aria-hidden="true"
+  >
+    {SPEED_LINES.map(([x, y, colour]) => (
+      <rect key={y} x={x} y={y} width={560 - x} height="22" rx="11" fill={colour} />
+    ))}
+  </svg>
+);
 
 const AdminLogin = () => {
   const navigate = useNavigate();
@@ -54,154 +103,112 @@ const AdminLogin = () => {
     }
   };
 
+  const inputClass =
+    'w-full h-14 pl-12 pr-4 rounded-2xl border-2 border-transparent bg-slate-100 text-base text-slate-900 placeholder-slate-500 transition focus:outline-none focus:bg-white focus:border-[#FDB813] focus:ring-4 focus:ring-[#FDB813]/25';
+
   return (
-    <div
-      className="min-h-screen flex items-center justify-center px-4"
-      style={{
-        background: 'linear-gradient(135deg, #00a6a6 0%, #008a8a 50%, #006b6b 100%)'
-      }}
-    >
-      <div className="w-full max-w-md">
-        {/* White Card */}
-        <div className="bg-white rounded-2xl shadow-2xl p-8">
-          {/* Icon */}
-          <div className="flex justify-center mb-6">
-            <div
-              className="w-16 h-16 rounded-xl flex items-center justify-center"
-              style={{
-                background: `linear-gradient(135deg, ${themeColors.button} 0%, #008a8a 100%)`,
-                boxShadow: `0 4px 12px rgba(0, 166, 166, 0.3)`
-              }}
-            >
-              <FiLock className="w-8 h-8 text-white" />
-            </div>
-          </div>
-
-          {/* Title */}
-          <h1 className="text-3xl font-bold text-gray-900 text-center mb-2">
-            Admin Login
-          </h1>
-          <p className="text-gray-600 text-center mb-8">
-            Enter your credentials to access the admin panel
+    <div className="min-h-screen flex flex-col lg:flex-row bg-white">
+      {/* Photo wall: banner on phones, side panel on large screens */}
+      <aside className="relative h-56 sm:h-72 lg:h-auto lg:w-[56%] shrink-0 overflow-hidden bg-[#071330]">
+        <PhotoWall />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#071330]/70 to-transparent lg:from-[#071330] lg:via-[#071330]/55 lg:via-45% lg:to-transparent lg:to-80%" />
+        <div className="hidden lg:block absolute inset-x-0 bottom-0 p-12 xl:p-16">
+          <h2 className="max-w-xl text-5xl xl:text-6xl font-extrabold leading-[1.05] tracking-tight text-white">
+            Every home service, <span className="text-[#FDB813]">one control room.</span>
+          </h2>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-slate-200">
+            Bookings, vendors and payments, all in here.
           </p>
+        </div>
+      </aside>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Email / Phone Field */}
+      {/* Sign-in form */}
+      <main className="relative flex-1 flex justify-center lg:items-center px-6 pb-12 lg:py-12 lg:overflow-hidden lg:bg-[#FFF4D6]">
+        <SpeedLines className="right-0 top-6" />
+        <SpeedLines className="left-0 bottom-6 rotate-180" />
+
+        <div className="relative w-full max-w-md lg:rounded-[32px] lg:bg-white lg:p-10 lg:shadow-[0_24px_60px_-20px_rgba(7,19,48,0.28)]">
+          <Logo className="h-20 w-20 mx-auto -mt-10 lg:mt-0 mb-6 ring-4 ring-white" />
+
+          <h1 className="text-center text-3xl lg:text-4xl font-extrabold tracking-tight text-[#071330]">Welcome back</h1>
+          <p className="mt-2 text-center text-base text-slate-600">Log in to the Zippto admin panel.</p>
+
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Email Address or Phone Number
+              <label htmlFor="admin-email" className="block mb-2 text-sm font-semibold text-slate-700">
+                Email or phone number
               </label>
               <div className="relative">
-                <div className="absolute left-4 top-1/2 transform -translate-y-1/2">
-                  <FiMail className="w-5 h-5 text-gray-400" />
-                </div>
+                <FiMail className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-500 pointer-events-none" />
                 <input
+                  id="admin-email"
                   type="text"
                   name="email"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   value={formData.email}
                   onChange={handleInputChange}
                   placeholder="Enter your email or phone number"
-                  className="w-full pl-12 pr-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:border-transparent text-gray-900"
-                  style={{
-                    focusRingColor: themeColors.button
-                  }}
-                  onFocus={(e) => {
-                    e.target.style.borderColor = themeColors.button;
-                    e.target.style.boxShadow = `0 0 0 3px rgba(0, 166, 166, 0.1)`;
-                  }}
-                  onBlur={(e) => {
-                    e.target.style.borderColor = '#d1d5db';
-                    e.target.style.boxShadow = 'none';
-                  }}
+                  className={inputClass}
                   required
                 />
               </div>
             </div>
 
-            {/* Password Field */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <label htmlFor="admin-password" className="block mb-2 text-sm font-semibold text-slate-700">
                 Password
               </label>
               <div className="relative">
-                <div className="absolute left-4 top-1/2 transform -translate-y-1/2">
-                  <FiLock className="w-5 h-5 text-gray-400" />
-                </div>
+                <FiLock className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-500 pointer-events-none" />
                 <input
+                  id="admin-password"
                   type={showPassword ? 'text' : 'password'}
                   name="password"
+                  autoComplete="current-password"
                   value={formData.password}
                   onChange={handleInputChange}
                   placeholder="Enter your password"
-                  className="w-full pl-12 pr-12 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:border-transparent text-gray-900"
-                  onFocus={(e) => {
-                    e.target.style.borderColor = themeColors.button;
-                    e.target.style.boxShadow = `0 0 0 3px rgba(0, 166, 166, 0.1)`;
-                  }}
-                  onBlur={(e) => {
-                    e.target.style.borderColor = '#d1d5db';
-                    e.target.style.boxShadow = 'none';
-                  }}
+                  className={`${inputClass} pr-12`}
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-[#071330] cursor-pointer"
                 >
-                  {showPassword ? <FiEyeOff className="w-5 h-5" /> : <FiEye className="w-5 h-5" />}
+                  {showPassword ? <FiEyeOff className="w-[18px] h-[18px]" /> : <FiEye className="w-[18px] h-[18px]" />}
                 </button>
               </div>
             </div>
 
-            {/* Remember Me */}
-            <div className="flex items-center">
+            <label className="flex items-center gap-2.5 w-fit text-sm text-slate-700 cursor-pointer">
               <input
                 type="checkbox"
-                id="rememberMe"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 border-gray-300 rounded"
-                style={{
-                  accentColor: themeColors.button
-                }}
+                className="w-4 h-4 accent-[#071330] cursor-pointer"
               />
-              <label htmlFor="rememberMe" className="ml-2 text-sm text-gray-700">
-                Remember me
-              </label>
-            </div>
+              Remember me
+            </label>
 
-            {/* Login Button */}
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 rounded-xl text-white font-semibold text-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{
-                background: `linear-gradient(135deg, ${themeColors.button} 0%, #008a8a 100%)`,
-                boxShadow: '0 4px 12px rgba(0, 166, 166, 0.3)'
-              }}
-              onMouseEnter={(e) => {
-                if (!e.currentTarget.disabled) {
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.boxShadow = '0 6px 16px rgba(0, 166, 166, 0.4)';
-                  e.currentTarget.style.background = 'linear-gradient(135deg, #008a8a 0%, #006b6b 100%)';
-                }
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 166, 166, 0.3)';
-                e.currentTarget.style.background = `linear-gradient(135deg, ${themeColors.button} 0%, #008a8a 100%)`;
-              }}
+              className="w-full h-14 flex items-center justify-center gap-2.5 rounded-2xl bg-[#FDB813] hover:bg-[#F0A800] text-[#071330] text-base font-bold transition active:scale-[0.99] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#071330]/30 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
             >
-              {isLoading ? 'Logging in...' : 'Login'}
+              {isLoading && (
+                <span className="w-4 h-4 border-2 border-[#071330]/30 border-t-[#071330] rounded-full animate-spin" />
+              )}
+              {isLoading ? 'Logging in...' : 'Log in'}
             </button>
           </form>
         </div>
-      </div>
+      </main>
     </div>
   );
 };
 
 export default AdminLogin;
-

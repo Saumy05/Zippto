@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { FiMenu, FiBell, FiLogOut, FiChevronRight, FiShield } from 'react-icons/fi';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Button from '../Button';
 import { adminAuthService } from '../../../../services/authService';
+import LogoutConfirmModal from '../../../../components/common/LogoutConfirmModal';
 import { LanguageToggle } from '../../../../components/common/LanguageSelectorModal';
 import { ROUTE_DEFINITIONS } from '../../config/routeDefinitions';
 import AdminSearchBar from '../search/AdminSearchBar';
@@ -13,6 +15,8 @@ const AdminHeader = ({ onMenuClick }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [unreadCount, setUnreadCount] = useState(0);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Dynamic Route Information Resolver (longest prefix match + exact match priority)
   const pageInfo = useMemo(() => {
@@ -44,6 +48,7 @@ const AdminHeader = ({ onMenuClick }) => {
   }, [location.pathname]);
 
   const handleLogout = async () => {
+    setIsLoggingOut(true);
     try {
       await adminAuthService.logout();
       toast.success('Logged out successfully');
@@ -167,7 +172,7 @@ const AdminHeader = ({ onMenuClick }) => {
 
           {/* Logout Button */}
           <button
-            onClick={handleLogout}
+            onClick={() => setShowLogoutConfirm(true)}
             className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-gray-700 hover:text-white bg-white hover:bg-red-600 border border-gray-200 hover:border-red-600 rounded-xl shadow-2xs transition-all cursor-pointer"
             title="Sign out of Admin Session"
           >
@@ -176,6 +181,18 @@ const AdminHeader = ({ onMenuClick }) => {
           </button>
         </div>
       </div>
+
+      {/* Portal: the header's own stacking context would otherwise trap the overlay */}
+      {createPortal(
+        <LogoutConfirmModal
+          isOpen={showLogoutConfirm}
+          onClose={() => setShowLogoutConfirm(false)}
+          onConfirm={handleLogout}
+          isLoading={isLoggingOut}
+          message="Are you sure you want to log out of the admin panel? You will need to sign in again to continue."
+        />,
+        document.body
+      )}
     </header>
   );
 };

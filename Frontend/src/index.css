@@ -548,3 +548,21 @@ body.keyboard-open .auth-card {
 body.keyboard-open .auth-hide-on-keyboard {
   display: none !important;
 }
+
+/* Admin login: photo columns drift by exactly one set of photos, then loop */
+@keyframes admin-photo-drift {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+.admin-photo-drift {
+  align-self: start;
+  animation: admin-photo-drift 60s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-photo-drift {
+    animation: none;
+  }
+}
